@@ -1,13 +1,14 @@
 'use strict';
 // ==== 調整する数値 ====
 const C={START:40,UP:.33,FOCUS:3,FMAX:100,STUDY:90,APPLY:20,COUNT:3,SAFE_GAP:1,HAND:3,STEP:2.5,LO:35,HI:72.5};
-// 妨害カード。taps:その数を消すまで勉強不可 / sec:続く秒数 / half:偏差値の伸びが半減
+// 妨害カード。tasks:その数の通知を片づけるまで勉強不可 / talks:正しい返事をその回数するまで半減(sec秒たつと自然に終わる)
 const CARDS={
-  line:{n:'通知ラッシュ',c:20,d:'5個消すまで勉強不可',taps:5},
-  oya:{n:'親の「勉強しなさい」',c:25,d:'5秒間、伸びが半減',sec:5,half:true},
+  line:{n:'通知ラッシュ',c:20,tasks:5},
+  oya:{n:'親の「勉強しなさい」',c:25,talks:2,sec:12,half:true},
 };
+const SWIPE=70,PRESS=.6; // スワイプと判定する距離(px)、通知の長押しの秒数
 const SLOTS=[{k:'安全校',d:-5,p:.95},{k:'実力相応',d:0,p:.6},{k:'記念受験',d:7.5,p:.15}];
-// CPUの強さ。work:続けて勉強する秒数 / rest:手を止める秒数 / tap:通知1個を消す秒数 / atk:手を止めた時に攻撃する確率
+// CPUの強さ。work:続けて勉強する秒数 / rest:手を止める秒数 / tap:操作の遅さ / atk:手を止めた時に攻撃する確率
 const BOTS=[{n:'やさしい',work:4,rest:2.6,tap:1,atk:.45},{n:'ふつう',work:5,rest:1.2,tap:.6,atk:.75},{n:'つよい',work:5.5,rest:.6,tap:.35,atk:1}];
 // ==== 判定 ====
 const base=v=>Math.floor((v+1e-9)/C.STEP)*C.STEP;
@@ -20,8 +21,12 @@ const $=i=>document.getElementById(i),now=()=>performance.now(),esc=t=>String(t)
 const pick=a=>a[Math.floor(Math.random()*a.length)],has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),num=(v,a,b)=>Math.max(a,Math.min(b,+v||0)),str=(v,n)=>String(v??'').slice(0,n);
 const VB={line:'0 0 64 64',oya:'0 0 120 130'},ico=k=>`<svg viewBox="${VB[k]}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const keep={get:(s,k)=>{try{return JSON.parse(s.getItem(k))}catch{return null}},set:(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch{}}};
-const NOTE=[['グループ「3年2組」','合格したらどこ行く？'],['友だち','いま何してる？ひま？'],['友だち','ねえ見てこの動画'],['グループ「部活」','写真を32枚追加しました'],['友だち','勉強してないよね？'],['ゲーム','スタミナが回復しました'],['友だち','通話しよ']];
-const TALK=['勉強しなさい！','いまスマホ見てたでしょ','机に向かうだけじゃだめよ','となりの子は塾ですって'];
+const NOTE=[['グループ「3年2組」','合格したらどこ行く？'],['友だち','いま何してる？ひま？'],['友だち','ねえ見てこの動画'],['グループ「部活」','写真32枚を追加'],['友だち','勉強してないよね？'],['ゲーム','スタミナ全回復！'],['友だち','通話しよ']];
+// [親のことば, 正しい返事, まちがい, まちがい]
+const TALK=[['勉強しなさい！','いまやってるところ','あとでやる','うるさいなあ'],['いまスマホ見てたでしょ','英単語を調べてた','見てたけど何か？','あと5分だけ'],['部屋、片づけなさい','勉強が終わったらやるね','これは芸術','代わりにやって'],['まだ起きてるの？','この1問で寝るよ','朝まで遊ぶ','寝てるよ'],['夜食、食べる？','ありがとう、もらう','話しかけないで','3人前で'],['模試、どうだったの？','まちがいを復習してる','なくした','聞かないで'],['となりの子は塾ですって','わたしもがんばる','じゃあ、となりの子になる','へえ、で？']];
+const DO={swipe:'横にスワイプ',press:'長押し',tap:'3回タップ'},mix=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const talk=old=>{const t=pick(TALK.map((_,i)=>i).filter(i=>i!==old));return{t,o:mix([1,2,3])}};
+function effect(k,id){const c=CARDS[k];return c.tasks?{k,id,n:c.tasks,list:mix(NOTE).slice(0,c.tasks).map((x,i)=>({x,g:['swipe','press','tap','swipe','press'][i],n:3})).sort(()=>Math.random()-.5)}:{k,id,s:c.sec,left:c.talks,turn:0,...talk(-1)}}
 
 let me=0,room='',tok='',names=['',''],H=null,my=null,op=null,unis=null,meta={},hold=null,last=now(),conn=null,peer=null,seen=0,relink=0,guest='',view='home',revealAt=0,fxNow='',cpu=-1,bot=null; // cpu:CPU戦の強さ(-1なら通信対戦)
 // H:試合の進行(部屋を作った側が決め、相手はそれに従う) my:自分の状態 op:相手の状態
@@ -40,29 +45,40 @@ function hand(){const h=my.hand.map((k,i)=>{const c=CARDS[k];return `<button dat
 function draw(){const t=Math.max(0,C.STUDY-H.t),g=Math.min(2,Math.floor(H.t/(C.STUDY/3))),s=`<small>高${g+1}</small>${Math.ceil(t)}`;if($('tm').dataset.s!==s){$('tm').dataset.s=s;$('tm').innerHTML=s}
   $('on').textContent=(names[1-me]||'相手')+'の偏差値';$('os').textContent=op.sc.toFixed(1);$('ost').textContent=has(CARDS,op.cur)?CARDS[op.cur].n+'を受けている'+(op.q?`（あと${op.q}件）`:''):op.hold?'勉強している':'手が止まっている';
   const bl=blocked();$('me').lastElementChild.textContent=my.sc.toFixed(1);$('me').className=bl?'off':'';$('fo').children[1].firstElementChild.style.width=my.f+'%';$('fo').lastElementChild.textContent=Math.floor(my.f);
-  const b=$('st'),x=bl?'勉強できない<small>先に通知を消す</small>':hold!==null?`勉強中<small>${half()?'伸びが半減している':'離すとカードを使える'}</small>`:'勉強<small>長押し</small>';if(b.dataset.x!==x){b.dataset.x=x;b.innerHTML=x}b.className='big'+(hold!==null?' on':'')+(bl?' bl':'');hand();fx();graph()}
+  const b=$('st'),x=bl?'勉強できない<small>先に通知を片づける</small>':hold!==null?`勉強中<small>${half()?'伸びが半減している':'離すとカードを使える'}</small>`:'勉強<small>長押し</small>';if(b.dataset.x!==x){b.dataset.x=x;b.innerHTML=x}b.className='big'+(hold!==null?' on':'')+(bl?' bl':'');hand();fx();graph()}
 function graph(){const s=$('gr'),w=s.clientWidth,h=s.clientHeight;if(!w)return;const X=t=>10+(w-20)*t/C.STUDY,Y=v=>h-34-(h-58)*(v-C.START)/30,p=(k,v)=>[...my.log.map(l=>[l[0],l[k]]),[H.t,v]].map(a=>X(a[0]).toFixed(1)+','+Y(a[1]).toFixed(1)).join(' ');let o='';
   for(const v of[40,50,60,70])o+=`<path d="M10 ${Y(v)}H${w-10}" stroke="#f7a8c1"/><text x="${w-12}" y="${Y(v)-4}" text-anchor="end" font-size="13" fill="#6b665c">${v}</text>`;
   o+=`<polyline points="${p(2,op.sc)}" fill="none" stroke="#1258d6" stroke-width="4" stroke-linejoin="round"/><polyline points="${p(1,my.sc)}" fill="none" stroke="#e5195f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(H.t)}" cy="${Y(my.sc)}" r="8" fill="#e5195f"/>`;s.innerHTML=o}
-function fx(){const e=$('fx'),k=my.cur?my.cur.id:'';if(k===fxNow)return;fxNow=k;e.hidden=!my.cur;if(!my.cur){e.innerHTML='';return}
-  const c=my.cur.k;if(c==='line'){e.className='';e.innerHTML=NOTE.slice().sort(()=>Math.random()-.5).slice(0,my.cur.n).map(([a,b],i)=>`<button style="animation-delay:${i*50}ms">${ico('line')}<span><small>${a}</small>${b}</span><span>消す</span></button>`).join('')}
-  else{e.className='oya';e.innerHTML=`${ico('oya')}<p>${pick(TALK)}<small>伸びが半減中</small></p>`}
-  const m=$('mid');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
-$('fx').onclick=e=>{const b=e.target.closest('button');if(!b||b.className||!my.cur?.n||!live())return;b.className='gone';if(--my.cur.n<=0)endFx();draw();send()};
+function fx(){const e=$('fx'),c=my.cur,k=c?c.id+'/'+(c.turn??''):'';if(k===fxNow)return;const first=c&&!c.turn;fxNow=k;e.hidden=!c;touch.clear();if(!c){e.innerHTML='';return}
+  if(c.list){e.className='';e.innerHTML=c.list.map((l,i)=>`<button data-i="${i}" class="${l.done?'gone':''}" style="animation-delay:${i*50}ms">${ico('line')}<span><small>${l.x[0]}</small>${l.x[1]}</span><em>${label(l)}</em></button>`).join('')}
+  else{const t=TALK[c.t];e.className='oya';e.innerHTML=`<div>${ico('oya')}<p>${t[0]}<small>伸びが半減中。ちゃんと返事をする（あと${c.left}回）</small></p></div>${c.o.map(i=>`<button data-r="${i}">${t[i]}</button>`).join('')}`}
+  if(first){Sound.play(c.k);const m=$('mid');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}
+const label=l=>l.g==='tap'?`あと${l.n}回タップ`:DO[l.g];
+// 妨害の操作。勉強ボタンを押したまま別の指でも動くよう、clickではなくpointerで受ける
+const touch=new Map(),undo=t=>{clearTimeout(t.timer);t.b.classList.remove('hold');t.b.style.transform='';t.b.style.transition=''};
+function clearOne(i){const c=my.cur,l=c?.list?.[i];if(!l||l.done||!live())return;l.done=true;c.n--;const b=$('fx').querySelector(`[data-i="${i}"]`);if(b)b.className='gone';Sound.play('clear');if(c.n<=0)endFx();draw();send()}
+function reply(i){const c=my.cur;if(!c?.o||!live())return;if(i===1){c.left--;Sound.play('clear');if(c.left<=0){endFx();draw();send();return}}else{c.left=Math.min(3,c.left+1);say('怒らせた！ 返事が1回増えた');Sound.play('no')}Object.assign(c,talk(c.t),{turn:c.turn+1});draw();send()}
+$('fx').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('gone')||!my.cur)return;const i=+b.dataset.i,l=my.cur.list?.[i],t={b,i,l,x:e.clientX,y:e.clientY};touch.set(e.pointerId,t);if(l?.g==='press'){b.classList.add('hold');t.timer=setTimeout(()=>{if(touch.get(e.pointerId)===t){touch.delete(e.pointerId);undo(t);clearOne(i)}},PRESS*1000)}});
+$('fx').addEventListener('pointermove',e=>{const t=touch.get(e.pointerId);if(!t)return;const d=e.clientX-t.x;if(t.l?.g==='swipe'){t.b.style.transition='none';t.b.style.transform=`translateX(${d}px)`}else if(t.l?.g==='press'&&Math.hypot(d,e.clientY-t.y)>30){touch.delete(e.pointerId);undo(t)}});
+$('fx').addEventListener('pointerup',e=>{const t=touch.get(e.pointerId);if(!t)return;touch.delete(e.pointerId);undo(t);const d=e.clientX-t.x,near=Math.hypot(d,e.clientY-t.y)<25;
+  if(!t.l){if(near)reply(+t.b.dataset.r)}else if(t.l.g==='swipe'){if(Math.abs(d)>=SWIPE)clearOne(t.i);else hint(t.l)}else if(t.l.g==='tap'){if(near){Sound.play('tap');if(--t.l.n<=0)clearOne(t.i);else t.b.querySelector('em').textContent=label(t.l)}}else hint(t.l)});
+$('fx').addEventListener('pointercancel',e=>{const t=touch.get(e.pointerId);if(t){touch.delete(e.pointerId);undo(t)}});
+$('fx').addEventListener('click',e=>{const b=e.target.closest('button');if(e.detail||!b)return;b.dataset.r?reply(+b.dataset.r):clearOne(+b.dataset.i)}); // キーボード操作用
+function hint(l){Sound.play('no');const b=$('fx').querySelector(`[data-i="${my.cur?.list?.indexOf(l)}"] em`);if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}}
 
 // ---- 勉強と妨害 ----
-const blocked=()=>!!my.cur&&!!CARDS[my.cur.k].taps,half=()=>!!my.cur&&!!CARDS[my.cur.k].half;
-function endFx(){say(CARDS[my.cur.k].n+'を乗りきった');my.cur=null;my.inv=C.SAFE_GAP}
+const blocked=()=>!!my.cur&&!!CARDS[my.cur.k].tasks,half=()=>!!my.cur&&!!CARDS[my.cur.k].half;
+function endFx(){say(CARDS[my.cur.k].n+'を乗りきった');Sound.play('done');my.cur=null;my.inv=C.SAFE_GAP}
 function study(dt){if(my.cur&&my.cur.s!==undefined&&(my.cur.s-=dt)<=0)endFx();else if(my.inv>0)my.inv-=dt;
-  if(!my.cur&&my.inv<=0&&my.q.length){const k=my.q.shift(),c=CARDS[k];my.cur={k,id:k+my.got+'-'+my.q.length+'-'+H.t.toFixed(1),...(c.taps?{n:c.taps}:{s:c.sec})};say(`${names[1-me]}から${c.n}！`)}
-  if(hold!==null&&!blocked()){my.sc+=C.UP*dt*(half()?.5:1);my.f=Math.min(C.FMAX,my.f+C.FOCUS*dt)}
+  if(!my.cur&&my.inv<=0&&my.q.length){const k=my.q.shift(),c=CARDS[k];my.cur=effect(k,k+my.got+'-'+my.q.length+'-'+H.t.toFixed(1));say(`${names[1-me]}から${c.n}！`)}
+  if(hold!==null&&!blocked()){const o=Math.floor(my.sc);my.sc+=C.UP*dt*(half()?.5:1);if(Math.floor(my.sc)>o)Sound.play('up');my.f=Math.min(C.FMAX,my.f+C.FOCUS*dt)}
   if(!my.log.length||H.t-my.log[my.log.length-1][0]>=1)my.log.push([+H.t.toFixed(1),+my.sc.toFixed(2),+op.sc.toFixed(2)])}
-$('hand').onclick=e=>{const b=e.target.closest('button');if(!b||H.ph!=='study'||!live())return;if(hold!==null)return say('勉強ボタンから指を離すと使えます');const i=+b.dataset.i,k=my.hand[i],c=CARDS[k];if(my.f<c.c)return say(`集中力があと${Math.ceil(c.c-my.f)}足りません`);my.f-=c.c;my.atk.push(k);my.hand[i]=pick(Object.keys(CARDS));say(`${c.n}を送った`);draw();send()};
+$('hand').onclick=e=>{const b=e.target.closest('button');if(!b||H.ph!=='study'||!live())return;if(hold!==null){Sound.play('no');return say('勉強ボタンから指を離すと使えます')};const i=+b.dataset.i,k=my.hand[i],c=CARDS[k];if(my.f<c.c){Sound.play('no');return say(`集中力があと${Math.ceil(c.c-my.f)}足りません`)};my.f-=c.c;my.atk.push(k);my.hand[i]=pick(Object.keys(CARDS));say(`${c.n}を送った`);Sound.play('send');draw();send()};
 // CPUも人と同じ条件で動く：勉強中は攻撃できず、集中力を使い、妨害は順番待ちになる
 function botStep(dt){const b=bot,L=BOTS[cpu];while(b.got<my.atk.length)b.q.push(my.atk[b.got++]);
   if(b.cur){if((b.cur.s-=dt)<=0){b.cur=null;b.inv=C.SAFE_GAP}}else if(b.inv>0)b.inv-=dt;
-  if(!b.cur&&b.inv<=0&&b.q.length){const k=b.q.shift(),c=CARDS[k];b.cur={k,s:c.taps?.8+c.taps*L.tap:c.sec}}
-  const stop=!!b.cur&&!!CARDS[b.cur.k].taps;
+  if(!b.cur&&b.inv<=0&&b.q.length){const k=b.q.shift(),c=CARDS[k];b.cur={k,s:c.tasks?1+c.tasks*L.tap*1.6:Math.min(c.sec,1.5+c.talks*(1+L.tap*1.5))}}
+  const stop=!!b.cur&&!!CARDS[b.cur.k].tasks;
   if(!stop&&(b.wait-=dt)<=0){b.work=!b.work;b.wait=(b.work?L.work:L.rest)*(.7+Math.random()*.6);
     if(!b.work&&Math.random()<L.atk&&my.q.length<2){const i=b.hand.map((k,i)=>i).filter(i=>CARDS[b.hand[i]].c<=b.f);if(i.length){const j=pick(i),k=b.hand[j];b.f-=CARDS[k].c;b.atk.push(k);b.hand[j]=pick(Object.keys(CARDS));my.got++;my.q.push(k)}}}
   if(b.work&&!stop){b.sc+=C.UP*dt*(b.cur&&CARDS[b.cur.k].half?.5:1);b.f=Math.min(C.FMAX,b.f+C.FOCUS*dt)}
@@ -82,15 +98,15 @@ function near(h){const g=v=>unis.filter(u=>u.hensachi===v);if(g(h).length)return
 function openApply(){hold=null;my.cur=null;my.q=[];if(!my.opt)my.opt=SLOTS.map((s,i)=>{const u=pick(near(tier(my.sc,i)));return{n:u.name,f:u.faculty,h:u.hensachi}});
   $('apply').innerHTML=`<h2>出願先を選ぶ</h2><p>最終偏差値 ${my.sc.toFixed(1)}（基準 ${base(my.sc).toFixed(1)}）　残り<span id="at"></span>秒</p>${my.opt.map((o,i)=>`<button class="uni" data-i="${i}"><b>${esc(o.n)}</b><span>${esc(o.f)}　${SLOTS[i].k}</span><i>${o.h.toFixed(1)}<small>合格率 ${Math.round(SLOTS[i].p*100)}%</small></i></button>`).join('')}<p id="am" role="status">時間切れになると安全校に出願します。</p><p class="small">${esc(srcText())}</p>`;show('apply');mark()}
 function mark(){if(my.ch===null)return;for(const b of $('apply').querySelectorAll('.uni')){b.disabled=true;b.classList.toggle('sel',+b.dataset.i===my.ch)}}
-function choose(i){if(my.ch!==null||!my.opt)return;my.ch=i;mark();$('am').textContent='出願しました。相手の出願を待っています。';send()}
+function choose(i){if(my.ch!==null||!my.opt)return;my.ch=i;mark();Sound.play('apply');$('am').textContent='出願しました。相手の出願を待っています。';send()}
 $('apply').onclick=e=>{const b=e.target.closest('.uni');if(b&&live())choose(+b.dataset.i)};
 const mine=()=>my.ch===null||!my.opt?null:{i:my.ch,sc:my.sc,...my.opt[my.ch]};
 function clean(c){if(!c||![0,1,2].includes(c.i))return null;return{i:c.i,sc:num(c.sc,0,99),n:str(c.n,40),f:str(c.f,40),h:num(c.h,C.LO,C.HI)}}
 function openShow(){const r=H.res,o=[me,1-me],card=k=>`<div class="slip shut" id="r${k}"><p class="nm">${esc(names[k])}　${SLOTS[r.a[k].i].k}</p><p>${esc(r.a[k].n)} ${esc(r.a[k].f)}</p><h2>発表待ち</h2><p>大学の偏差値 ${r.a[k].h.toFixed(1)}</p></div>`;
-  $('show').innerHTML=`<h2 class="win" id="wn">合格発表</h2>${o.map(card).join('')}<div id="aft" class="stack" hidden></div>`;show('show');revealAt=now()}
-function reveal(){const r=H.res,e=now()-revealAt,one=k=>{const d=$('r'+k);if(!d.classList.contains('shut'))return;d.classList.remove('shut');const h=d.querySelector('h2');h.textContent=r.a[k].ok?'合格':'浪人';h.className=r.a[k].ok?'':'ng'};
+  $('show').innerHTML=`<h2 class="win" id="wn">合格発表</h2>${o.map(card).join('')}<div id="aft" class="stack" hidden></div>`;show('show');revealAt=now();Sound.play('drum')}
+function reveal(){const r=H.res,e=now()-revealAt,one=k=>{const d=$('r'+k);if(!d.classList.contains('shut'))return;d.classList.remove('shut');const h=d.querySelector('h2');h.textContent=r.a[k].ok?'合格':'浪人';h.className=r.a[k].ok?'':'ng';Sound.play(r.a[k].ok?'pass':'fail')};
   if(e>2500)one(1-me);if(e>5000)one(me);
-  if(e>6800&&$('aft').hidden){$('aft').hidden=false;$('wn').textContent=r.w<0?'引き分け':r.w===me?'あなたの勝ち':'あなたの負け';const row=(a,l,b)=>`<tr><td>${a}</td><td>${l}</td><td>${b}</td></tr>`,x=r.a[me],y=r.a[1-me],cnt=(l,k)=>l.filter(z=>z===k).length;
+  if(e>6800&&$('aft').hidden){$('aft').hidden=false;Sound.play(r.w===me?'win':'lose');$('wn').textContent=r.w<0?'引き分け':r.w===me?'あなたの勝ち':'あなたの負け';const row=(a,l,b)=>`<tr><td>${a}</td><td>${l}</td><td>${b}</td></tr>`,x=r.a[me],y=r.a[1-me],cnt=(l,k)=>l.filter(z=>z===k).length;
     $('aft').innerHTML=`<table><tr><th class="nm">${esc(names[me])}</th><th></th><th class="nm">${esc(names[1-me])}</th></tr>${row(x.ok?x.h.toFixed(1):'浪人','合格した大学の偏差値',y.ok?y.h.toFixed(1):'浪人')}${row(x.sc.toFixed(1),'最終偏差値',y.sc.toFixed(1))}${Object.keys(CARDS).map(k=>row(cnt(my.atk,k)+'回',CARDS[k].n,cnt(op.log,k)+'回')).join('')}</table><button class="go" id="ag">再戦</button><button class="out">部屋を出る</button><p id="gm" role="status"></p><p class="small">${esc(srcText())}</p>`;
     $('ag').onclick=()=>{my.ready=true;send()}}
   if(!$('aft').hidden){$('ag').disabled=my.ready||!live();$('gm').textContent=!live()?'相手とつながっていません。':my.ready?'相手の再戦を待っています。':op.ready?'相手が再戦を希望しています。':''}}
@@ -107,8 +123,12 @@ function loop(){const n=now(),dt=Math.min(.25,(n-last)/1000);last=n;if(!H)return
   if(on&&run){H.t+=dt;if(H.ph==='study'&&H.t<C.STUDY){if(bot)botStep(dt);study(dt)}if(bot&&H.ph==='apply')botApply();if(H.ph==='apply'&&H.t>=C.APPLY)choose(0)}
   if(on&&!me)host();setView();
   if(H.ph==='lobby')lobby();if(view==='game')draw();if(view==='apply'&&$('at'))$('at').textContent=Math.max(0,Math.ceil(C.APPLY-H.t));if(view==='show')reveal();
-  const c=$('cover');let x='';if(run&&!on)x='<small>通信が切れたため一時停止しています。<br>つなぎ直しています…</small>';else if(H.ph==='count')x=`<small>高校入学</small>${Math.max(1,Math.ceil(C.COUNT-H.t))}`;if(!on&&hold!==null)free();c.hidden=!x;if(c.dataset.x!==x){c.dataset.x=x;c.innerHTML=x}
+  sound(on,run);const c=$('cover');let x='';if(run&&!on)x='<small>通信が切れたため一時停止しています。<br>つなぎ直しています…</small>';else if(H.ph==='count')x=`<small>高校入学</small>${Math.max(1,Math.ceil(C.COUNT-H.t))}`;if(!on&&hold!==null)free();c.hidden=!x;if(c.dataset.x!==x){c.dataset.x=x;c.innerHTML=x}
 }
+let beat='';function sound(on,run){const p=H.ph,g=Math.min(2,Math.floor(H.t/(C.STUDY/3))),r=C.STUDY-H.t;Sound.music(!on||!run||p==='count'?'':p,p==='study'?1+g*.09+(r<10?.12:0):1);if(!on)return;
+  const b=p+(p==='count'?Math.ceil(C.COUNT-H.t):p==='study'?(r<=5?Math.ceil(r):''):p==='apply'?(C.APPLY-H.t<=5?Math.ceil(C.APPLY-H.t):''):'');if(b===beat)return;const was=beat;beat=b;if(p==='count')Sound.play('count');else if(p==='study')Sound.play(was.startsWith('count')?'go':'tick');else if(p==='apply')Sound.play(was.startsWith('study')?'bell':'tick')}
+function sw(){for(const[k,n]of[['bgm','BGM'],['sfx','効果音']]){const b=$(k);b.textContent=`${n} ${Sound.on[k]?'あり':'なし'}`;b.setAttribute('aria-pressed',Sound.on[k])}const a=Sound.on.bgm||Sound.on.sfx;$('snd').classList.toggle('off',!a);$('snd').setAttribute('aria-label',a?'音を消す':'音を出す')}
+for(const k of['bgm','sfx'])$(k).onclick=()=>{Sound.set(k,!Sound.on[k]);sw()};$('snd').onclick=()=>{const v=!(Sound.on.bgm||Sound.on.sfx);Sound.set('bgm',v);Sound.set('sfx',v);sw()};sw();
 setInterval(loop,50);
 setInterval(()=>{if(!H)return;send();keep.set(sessionStorage,'jb',{me,room,tok,guest,names,H,my,op,cpu,bot})},500);
 
@@ -145,9 +165,9 @@ $('bots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!unis)r
 $('jn').onclick=()=>{const v=$('cd').value.trim().toLowerCase();if(!ok(v))return $('hmsg').textContent='コードは6文字の英数字です。';enter(1,v,nm('後輩'))};
 $('inv').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1#'+room;try{if(navigator.share)return await navigator.share({title:'受験妨害バトル',url:u})}catch(x){if(x.name==='AbortError')return}try{await navigator.clipboard.writeText(u);$('inv').textContent='リンクをコピーしました'}catch{$('inv').textContent=u}};
 $('rd').onclick=()=>{my.ready=true;lobby();send()};
-document.addEventListener('click',e=>{if(!e.target.closest('.out'))return;clearTimeout(relink);room='';H=null;cpu=-1;bot=null;if(peer)peer.destroy();peer=conn=null;try{sessionStorage.removeItem('jb')}catch{}history.replaceState(null,'',location.pathname);$('cd').value='';show('home')});
+document.addEventListener('click',e=>{if(!e.target.closest('.out'))return;clearTimeout(relink);room='';H=null;cpu=-1;bot=null;Sound.music('');if(peer)peer.destroy();peer=conn=null;try{sessionStorage.removeItem('jb')}catch{}history.replaceState(null,'',location.pathname);$('cd').value='';show('home')});
 const tag=location.hash.slice(1),old=keep.get(sessionStorage,'jb');
 const solo=!!old&&old.cpu>=0&&!!BOTS[old.cpu]&&!!old.bot;
-if(old&&old.H&&old.my&&old.op&&(solo||ok(old.room))&&(!tag||tag===old.room||!ok(tag))){({me,room,tok,guest,names,H,my,op,cpu=-1,bot=null}=old);const h=H;H=null;const w=()=>{if(unis||uniErr){H=h;view='';setView();link()}else setTimeout(w,50)};w()}
+if(old&&old.H&&old.my&&old.op&&(solo||ok(old.room))&&(!tag||tag===old.room||!ok(tag))){({me,room,tok,guest,names,H,my,op,cpu=-1,bot=null}=old);if(my.cur&&!my.cur.list&&!my.cur.o)my.cur=null;const h=H;H=null;const w=()=>{if(unis||uniErr){H=h;view='';setView();link()}else setTimeout(w,50)};w()}
 else if(ok(tag)){$('cd').value=tag;$('hmsg').textContent='招待されています。名前を入れて「入る」を押してください。'}
 })();
