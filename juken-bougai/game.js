@@ -135,7 +135,7 @@ document.addEventListener('visibilitychange',()=>{free();if(!document.hidden&&ro
 
 // ---- 入口 ----
 let uniErr='';
-fetch('universities.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{meta=d.meta||{};const u=(d.universities||[]).filter(u=>u.name&&u.faculty&&Number.isFinite(u.hensachi));if(!u.length)throw 0;unis=u;document.querySelector('#home .src').textContent=srcText()}).catch(()=>{uniErr='大学データを読み込めませんでした。ページを開き直してください。'});
+fetch('universities.json?v=59a59313').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{meta=d.meta||{};const u=(d.universities||[]).filter(u=>u.name&&u.faculty&&Number.isFinite(u.hensachi));if(!u.length)throw 0;unis=u;document.querySelector('#home .src').textContent=srcText()}).catch(()=>{uniErr='大学データを読み込めませんでした。ページを開き直してください。'});
 function enter(m,r,n){cpu=-1;me=m;room=r;tok=crypto.randomUUID();guest='';names=['',''];names[me]=n;H=newH(0);reset();lobby();show('lobby');link()}
 const nm=d=>{const v=$('nm').value.trim().slice(0,8);keep.set(localStorage,'ga-name',v);return v||d},A='abcdefghjkmnpqrstuvwxyz23456789',ok=v=>new RegExp(`^[${A}]{6}$`).test(v);
 $('nm').value=keep.get(localStorage,'ga-name')||'';
