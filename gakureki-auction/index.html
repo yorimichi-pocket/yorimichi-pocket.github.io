@@ -40,13 +40,15 @@ input[type=range]{width:100%;height:40px;accent-color:var(--gold);margin:0}.q{di
 details{font-weight:500;font-size:14px}summary{min-height:44px;padding-block:10px;font-weight:700;cursor:pointer}details ul{padding-left:1.2em}
 @media(max-height:700px){#ctl{min-height:206px}.lot{padding:8px 14px}#amt{font-size:36px}.lot h2{font-size:28px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 10px;font-size:13px}.lot.hi{padding:10px 14px}.lot.hi h2{font-size:clamp(23px,7vw,34px)}.lot.lo{padding:7px 12px;border-width:3px;border-style:solid}.lot.lo .tag{background:#8a7a5c}.lot.lo h2{font-size:20px}.lot.lo p,.lot.lo .cost small{display:none}.lot .cost{margin-top:2px;border:0;padding:0 0 0 6px}.stamp{width:66px;height:66px;font-size:20px;border-width:4px;top:8px;bottom:auto}#meta{align-items:end}#meta b{font-size:24px;line-height:1.2}.cv li small{display:block;font-size:13px;font-weight:500;opacity:.75;line-height:1.2}
+@media(max-height:700px){.lot.hi{padding:6px 12px}.lot.hi h2{font-size:22px}.lot.lo h2{font-size:17px}.lot.hi p{display:none}#mid{gap:6px}#game{gap:7px;padding-block:7px 8px}.bar.op .own{display:none}.q button{min-height:42px}.go{min-height:52px}#ctl{gap:6px;min-height:200px}input[type=range]{height:34px}.lot.lo{padding:4px 10px}.lot.hi{padding:4px 12px}}
 </style></head><body>
-<section id="home" class="w stack"><div class="paper"><h1 class="min">学歴<br>オークション</h1><p>3000万円で経歴を競り落とし、最強の履歴書を作れ。</p></div>
+<section id="home" class="w stack"><div class="paper"><h1 class="min">学歴<br>オークション</h1><p>3000万円を手に、幼稚園から最強の人生を競り落とせ。</p></div>
 <label>あなたの名前<input type="text" id="nm" maxlength="8" placeholder="なまえ"></label>
 <div id="menu" class="stack"><button class="go" id="bnet">ふたりで対戦（招待リンク）</button><button id="bcpu">まずはCPUと対戦</button></div>
 <button class="go" id="bjoin" hidden>招待された部屋に入る</button><p id="hmsg" class="small" role="status"></p><button id="binv" class="go" hidden>招待リンクを送る</button>
-<div><h2>ルール</h2><ol class="small"><li>経歴カードが1枚ずつ、全部で10枚出る</li><li>10秒以内に、いくら出すかこっそり決める</li><li>同時に公開。<b>高いほうがカードを獲得</b></li><li><b>払ったお金は、相手の財布に入る</b></li><li>カードの点数の合計が高いほうの勝ち（残ったお金は0点）</li></ol><p class="small">同じ金額なら、次のカードとまとめて競り直し。最後の1枚で同額なら没収です。</p></div>
-<details><summary>「実際の費用」と点数について</summary><p>点数はゲーム用に決めたもので、学校や資格の優劣を示すものではありません。費用は「合格するまで」と「入ってから」の合計で、公表額や相場からの概算です（2026年12月調べ）。入札の下限ではなく目安です。通い方しだいで大きく変わり、塾に通わず合格する人もいます。</p><ul><li>東大・慶應医・東京科学大医：中学受験塾250万円＋私立中高580万円＋最難関塾6年400万円＋大学の学費</li><li>国立大医学部：公立中高342万円（学校外の学習費込み）＋医学部専門予備校1年400万円＋大学の学費</li><li>一橋・早慶（医以外）・東京科学大理工：公立中高342万円＋大手予備校1年100万円＋大学の学費</li><li>ハーバード：中学受験塾＋私立中高＋4年間の学費・寮・食費（1ドル150円）。海外受験の対策費は含まず、実際は奨学金で大きく下がる場合があります</li><li>中学：中学受験塾3年＋中学3年間の学費</li><li>最難関塾・私立高校の額は、学年ごとの相場を足した推計です。大学の学費は入学金と授業料などで、一人暮らしの費用や教材費は含みません</li><li>予備試験・会計士は講座代のみ、英検・TOEICは受験料1回分</li></ul></details></section>
+<div><h2>ルール</h2><ol class="small"><li>幼稚園から大学、その先まで、人生の10段階を順番に進む</li><li>段階ごとに進学先が2つ出る。10秒以内に、いくら出すかこっそり決める</li><li>同時に公開。<b>高いほうが、点の高い進学先へ</b></li><li>低いほうは、残ったもう1つへ進む</li><li><b>払ったお金は、相手の財布に入る</b></li><li>最後に、履歴書の点数が高いほうの勝ち（残ったお金は0点）</li></ol><p class="small">同じ金額なら抽選で決まり、2人とも支払いはありません。</p></div>
+<details><summary>「費用」と点数について</summary><p>点数はゲーム用に決めたもので、学校や資格の優劣を示すものではありません。費用は公表額や相場からの概算で（2026年12月調べ）、入札の下限ではなく目安です。通い方しだいで大きく変わります。</p><ul><li>幼稚園・公立の小中高：文部科学省の学習費調査の平均×年数（塾代なども含む）。国立の幼稚園・中学・高校は公立の平均、私立の幼稚園と一部の私立高校は私立の平均で代用</li><li>私立・国立小学校：小学校受験対策2年で約180万円＋6年間の学費</li><li>私立中学：公表された学費の3年間の合計</li><li>塾・予備校：各社の案内や比較記事の相場。最難関塾の6年間は学年ごとの相場を足した推計</li><li>大学：入学金と授業料などの合計。「家から通える大学」と国立大学医学部は約350万円と仮定。教材費や一人暮らしの費用は含みません</li><li>ハーバード：年91,634ドル（寮・食費込み）×4年、1ドル150円で換算。実際は奨学金で大きく下がる場合があります</li><li>資格：予備試験と会計士は講座代、英検とTOEICは受験料1回分</li><li>「プライスレス」は費用を調べていないか、お金では買えないもの</li></ul></details></section>
 <main id="game" class="w" hidden><p class="net" id="net" hidden></p><div class="bar op" id="opb"></div><div id="mid"><div id="meta"></div><div id="lots"></div><div id="time"><i></i></div></div><div id="ctl"></div><div class="bar me" id="meb"></div></main>
 <section id="end" class="w stack" hidden></section><canvas id="fx"></canvas><button id="snd" hidden>音 あり</button>
 <script>
@@ -61,35 +63,30 @@ details{font-weight:500;font-size:14px}summary{min-height:44px;padding-block:10p
 
 </script>
 <script>
-// 合格までのモデルルート（万円）。塾=塾・予備校代, 中高=学校の費用
-const TOP={塾:250+400,中高:580};   // 中学受験塾3年＋最難関塾6年、私立中高6年
-const MED={塾:400,中高:342};       // 公立中高（学校外の塾代も込み）＋医学部専門予備校1年
-const STD={塾:100,中高:342};       // 公立中高（同上）＋大手予備校1年
-const JH={塾:250};                 // 中学受験塾3年
-const ABR={塾:250,中高:580};       // 中学受験塾3年＋私立中高6年
-// カードの中身。[名前, 説明, 点数, 進学先や受験でかかる額(万円), ルート]
-const REAL=[
-['東京大学 理科三類','受験界の頂上',30,414,TOP],['東京大学 文科一類','赤門の王道',25,285,TOP],['東京大学 理科一類','理系の本丸',23,285,TOP],
-['慶應義塾大学 医学部','私立医学部の最高峰',27,2272,TOP],['ハーバード大学','世界に通じる名刺',29,5498,ABR],['東京科学大学 医学部','御茶ノ水の精鋭',26,414,TOP],
-['国立大学 医学部','地元の英雄',22,350,MED],['一橋大学','国立の少数精鋭',19,285,STD],['東京科学大学 理工学系','理系の要塞',18,282,STD],
-['早稲田大学 政治経済学部','都の西北の看板',19,515,STD],['慶應義塾大学 経済学部','三田の看板',19,543,STD],['慶應義塾大学 薬学部','白衣の6年間',15,1558,STD],
-['開成中学','運動会まで伝説',17,284,JH],['桜蔭中学','女子最難関の一角',17,249,JH],['聖光学院中学','横浜の実力派',16,337,JH],['女子学院中学','自由な御三家',15,306,JH],['豊島岡女子学園中学','毎朝の運針',14,282,JH],
-['中学受験塾に3年間','小4からの助走',10,250],['予備試験に在学中合格','法曹への最短ルート',24,90],['公認会計士に在学中合格','数字の達人',21,75],['英検1級','語彙がこわい',13,1.2],['TOEIC 990点','もう満点しかない',13,0.8]];
-const GAG=[['前世が東大生','証拠はない',9],['親戚がだいたい医者','本人は関係ない',11],['受けていれば受かっていた','受けていない',4],['赤本コレクター','すべて未開封',6],['学食にだけ詳しい','カレーがうまい',5],['ネット診断でIQ180','広告が多かった',7],['偏差値を小数点まで暗記','中3の秋の分も',8],['筆箱だけ東大生','鉛筆も五角形',5],['学歴の話を3分がまん','最長記録',12],['小6の模試でA判定','まだ言っている',8]];
-const START=3000,LOTS=10;
+// 人生の段階ごとのカード。[名前, 説明, 点数, かかる費用(万円・省略可), 内訳(省略可)]
+// 各段階から2枚を選び、高く入札した人が点の高いほう、もう1人が残りを手に入れる。足し引きするだけで変えられます。
+const STAGES=[
+['幼稚園',[['お茶の水女子大学附属幼稚園','国立の抽選も突破',10,55],['学習院幼稚園','目白の伝統',9,104],['白百合学園幼稚園','九段の清楚',8,104],['青山学院幼稚園','青山デビューが3歳',9,104],['近所の幼稚園','泥だんごの名手',4,55],['モンテッソーリの園','自主性のかたまり',6,104]]],
+['小学校',[['慶應義塾幼稚舎','受験界最初の頂上',15,1069,'受験対策180＋学費889'],['慶應義塾横浜初等部','塾生人生のスタート',13,1156,'受験対策180＋学費976'],['筑波大学附属小学校','抽選にも強い',13,330,'受験対策180＋学費150'],['成蹊小学校','吉祥寺の名門',10,805,'受験対策180＋学費625'],['桐朋学園小学校','のびのび育つ',9,685,'受験対策180＋学費505'],['近所の公立小学校','足が速くて人気者',5,220]]],
+['小学生の塾',[['最上位クラスに3年間','席順がすべて',12,250],['塾の全国模試で1位','名前が冊子にのった',14,250],['公文で高校数学まで','小5で微分',11],['親がつきっきりで指導','リビングが教室',7],['通信教育をためこむ','ふろくだけ全部開けた',4],['塾なしで乗りきる','地頭と図書館',9,0]]],
+['中学校',[['筑波大学附属駒場中学校','国立の怪物',18,163],['開成中学校','運動会まで伝説',17,284],['桜蔭中学校','女子最難関の一角',17,249],['麻布中学校','自由と天才',16,289],['聖光学院中学校','横浜の実力派',16,337],['女子学院中学校','自由な御三家',15,306],['豊島岡女子学園中学校','毎朝の運針',14,282],['早稲田中学校','半分は早稲田へ',13,248],['近所の公立中学校','内申点の鬼',6,163]]],
+['高校',[['筑波大学附属駒場高等学校','東大合格率がおかしい',18,179],['灘高等学校','西の頂点',18,354],['開成高等学校','東大合格者の常連',17,354],['都立日比谷高等学校','公立の星',15,179],['慶應義塾女子高等学校','狭き門のその先',16,354],['慶應義塾志木高等学校','受験はもう終わり',14,369],['早稲田実業学校高等部','甲子園も早稲田も',14,354],['地元の公立トップ校','県では無敵',11,179],['家から一番近い高校','徒歩3分',6,179]]],
+['大学受験対策',[['最難関の塾に6年間','宿題が終わらない',14,400],['医学部専門予備校に1年','朝から晩まで',11,400],['大手予備校の東大コース','自習室の主',10,100],['東大生の家庭教師','雑談が半分',8],['参考書だけで独学','本棚が崩れた',12],['学校の授業だけ','先生が泣いて喜んだ',13,0],['直前だけ本気を出す','11月に目覚めた',5]]],
+['大学',[['東京大学 理科三類','受験界の頂上',30,414],['ハーバード大学','世界に通じる名刺',29,5498],['慶應義塾大学 医学部','私立医学部の最高峰',27,2272],['東京科学大学 医学部','御茶ノ水の精鋭',26,414],['東京大学 文科一類','赤門の王道',25,285],['東京大学 理科一類','理系の本丸',24,285],['国立大学 医学部','地元の英雄',22,350],['一橋大学','少数精鋭',19,285],['早稲田大学 政治経済学部','都の西北の看板',19,515],['慶應義塾大学 経済学部','三田の看板',19,543],['東京科学大学 理工学系','理系の要塞',18,282],['慶應義塾大学 薬学部','白衣の6年間',16,1558],['家から通える大学','実家が最高',10,350]]],
+['資格',[['予備試験に在学中合格','法曹への最短ルート',20,90],['公認会計士に在学中合格','数字の達人',18,75],['英検1級','語彙がこわい',12,1.2],['TOEIC 990点','もう満点しかない',12,0.8],['気象予報士','傘を忘れない',11],['日商簿記2級','家計簿が美しい',7],['普通自動車免許','一発試験で合格',5]]],
+['大学での実績',[['首席で卒業','答辞を読んだ',17],['国際誌に論文','指導教員もびっくり',18],['学生起業で黒字','名刺が3種類',15],['1年間の交換留学','寝言が英語',13],['成績が全部最高評価','抜け目なし',15],['4年間で遅刻ゼロ','雪の日も',9],['飲み会の幹事を4年','店長と友だち',6]]],
+['自慢話',[['前世が東大生','証拠はない',9],['親戚がだいたい医者','本人は関係ない',11],['受けていれば受かっていた','受けていない',4],['赤本コレクター','すべて未開封',6],['ネット診断でIQ180','広告が多かった',7],['偏差値を小数点まで暗記','中3の秋の分も',8],['筆箱だけ東大生','鉛筆も五角形',5],['学歴の話を3分がまん','最長記録',14],['小6の模試でA判定','まだ言っている',8]]]];
+const START=3000,LOTS=STAGES.length;
 function rnd(seed,i){let h=(seed^Math.imul(i+1,0x9E3779B1))>>>0;h=Math.imul(h^h>>>16,0x85EBCA6B);h=Math.imul(h^h>>>13,0xC2B2AE35);return((h^h>>>16)>>>0)/4294967296}
 function shuf(a,seed){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(seed,i)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function cost(c){if(c[3]===undefined)return{};const r=c[4];if(!r)return{c:c[3]};
- return{c:c[3]+(r.塾||0)+(r.中高||0),b:['塾・予備校 '+r.塾,r.中高&&'中高 '+r.中高,(r==JH?'中学 ':'大学 ')+c[3]].filter(Boolean).join('＋')}}
-function deck(seed){return shuf([...shuf(REAL,seed).slice(0,7),...shuf(GAG,seed+7).slice(0,3)],seed+13).map(c=>({n:c[0],s:c[1],p:c[2],...cost(c)}))}
-function replay(g,n=g.bids.length){const s={deck:deck(g.seed),m:[START,START],own:[[],[]],pot:[],i:0,last:null};s.pot=[s.deck[0]];
- for(let k=0;k<n&&k<LOTS;k++){const b=g.bids[k].map((x,w)=>Math.max(0,Math.min(s.m[w],Math.floor(+x)||0))),w=b[0]==b[1]?-1:b[0]>b[1]?0:1,pot=s.pot;
-  if(w>=0){s.m[w]-=b[w];s.m[1-w]+=b[w];s.own[w].push(...pot);s.pot=[]}
-  s.last={b,w,pot,pay:w<0?0:b[w],lost:w<0&&k==LOTS-1};if(s.last.lost)s.pot=[];s.i=k+1;if(s.i<LOTS)s.pot=[...s.pot,s.deck[s.i]]}
+function deck(seed){return STAGES.map(([k,pool],q)=>{const a=shuf(pool,seed+q*131),x=a[0],y=a.slice(1).find(c=>Math.abs(c[2]-x[2])>=2),f=c=>({k,n:c[0],s:c[1],p:c[2],c:c[3],b:c[4]});return x[2]>y[2]?{k,hi:f(x),lo:f(y)}:{k,hi:f(y),lo:f(x)}})}
+function replay(g,n=g.bids.length){const s={deck:deck(g.seed),m:[START,START],own:[[],[]],i:0,last:null};
+ for(let k=0;k<n&&k<LOTS;k++){const b=g.bids[k].map((x,w)=>Math.max(0,Math.min(s.m[w],Math.floor(+x)||0))),tie=b[0]==b[1],w=tie?(rnd(g.seed,900+k)<.5?0:1):b[0]>b[1]?0:1,d=s.deck[k],pay=tie?0:b[w];
+  s.m[w]-=pay;s.m[1-w]+=pay;s.own[w].push(d.hi);s.own[1-w].push(d.lo);s.last={b,w,tie,pay,...d};s.i=k+1}
  s.over=s.i>=LOTS;s.sum=s.own.map(o=>o.reduce((t,c)=>t+c.p,0));return s}
-function cpu(s,w){const v=s.pot.reduce((t,c)=>t+c.p,0),rest=s.deck.slice(s.i+1).reduce((t,c)=>t+c.p,0),m=s.m[w],o=s.m[1-w];
- let b=rest?START*v/rest*(.6+Math.random()*.8):m;return Math.max(0,Math.min(m,o+10,Math.round(b/10)*10))}
-if(typeof module!='undefined')module.exports={replay,cpu,deck};
+function cpu(s,w){const v=x=>x.hi.p-x.lo.p,rest=s.deck.slice(s.i+1).reduce((t,x)=>t+v(x),0),m=s.m[w],o=s.m[1-w];
+ const b=rest?START*v(s.deck[s.i])/rest*(.6+Math.random()*.8):m;return Math.max(0,Math.min(m,o+10,Math.round(b/10)*10))}
+if(typeof module!='undefined')module.exports={replay,cpu,deck,STAGES};
 
 </script>
 <script>
@@ -109,11 +106,11 @@ function shake(){const e=$('game');e.classList.remove('shake');void e.offsetWidt
 // ---- 画面 ----
 const show=id=>{for(const k of['home','game','end'])$(k).hidden=k!=id;$('snd').hidden=id!='end'&&id!='home'};
 function bars(s=S){for(const[id,w]of[['opb',1-me],['meb',me]])$(id).innerHTML=`<span class="nm">${esc(g.names[w])}${w==me?'（あなた）':''}</span><strong>${yen(s.m[w])}</strong><div class="own">${s.own[w].map(c=>`<span>${esc(c.n)} ${c.p}点</span>`).join('')||'<i>まだ何も持っていない</i>'}</div>`;for(const e of document.querySelectorAll('.own'))e.scrollLeft=9999}
-function costTxt(c){return c.c===undefined?'実際の費用：プライスレス':(c.b?'合格〜卒業まで：約':'実際の費用：約')+(c.c<1?Math.round(c.c*10000).toLocaleString()+'円':c.c.toLocaleString()+'万円')+(c.b?`<small>${c.b}</small>`:'')}
-function lots(pot,drop){$('lots').className=pot.length>1?'lots2':'';$('lots').innerHTML=pot.map((c,i)=>`<div class="paper lot ${drop&&i==pot.length-1?'drop':''}"><h2 class="min">${esc(c.n)}</h2><p>${esc(c.s)}</p><span class="pt">${c.p}点</span><br><span class="cost">${costTxt(c)}</span></div>`).join('')}
+function costTxt(c){return c.c===undefined?'費用：プライスレス':'費用：約'+(c.c&&c.c<2?Math.round(c.c*10000).toLocaleString()+'円':c.c.toLocaleString()+'万円')+(c.b?`<small>${c.b}</small>`:'')}
+function lots(d,drop){const f=(c,t,x)=>`<div class="paper lot ${x} ${drop?'drop':''}"><span class="tag">${t}</span><h2 class="min">${esc(c.n)}</h2><p>${esc(c.s)}</p><span class="pt">${c.p}点</span> <span class="cost">${costTxt(c)}</span></div>`;$('lots').innerHTML=f(d.hi,'高く入札した人','hi')+f(d.lo,'もう1人','lo')}
 function net(){const e=$('net');e.hidden=mode!='net'||up()||!g;e.textContent='相手との接続が切れています。つなぎ直しています…'}
-function round(){S=replay(g,shown);if(S.over)return finish();phase='bid';my=null;opReady=false;amt=0;show('game');bars();lots(S.pot,true);beep(520,.06);
- const nx=S.deck[S.i+1];$('meta').innerHTML=`<span>${S.i+1}枚目 / 10枚</span><span>${nx?'次：'+esc(nx.n)+' '+nx.p+'点':'これで最後！'}</span>`;
+function round(){S=replay(g,shown);if(S.over)return finish();phase='bid';my=null;opReady=false;amt=0;show('game');bars();lots(S.deck[S.i],true);beep(520,.06);
+ const nx=S.deck[S.i+1];$('meta').innerHTML=`<b>${esc(S.deck[S.i].k)}</b><span>${S.i+1} / ${LOTS}　${nx?'次は'+esc(nx.k):'これで最後！'}</span>`;
  const max=S.m[me];$('ctl').innerHTML=`<div id="amt"></div><input type="range" id="rg" min="0" max="${max}" step="10" value="0" aria-label="入札額"><div class="q">${[-100,-10,10,100].map(d=>`<button data-d="${d}">${d>0?'＋':'−'}${Math.abs(d)}</button>`).join('')}<button data-d="all">全額</button></div><button class="go" id="bid">この金額で入札</button>`;
  const set=v=>{amt=Math.max(0,Math.min(max,v));$('rg').value=amt;$('amt').innerHTML=amt.toLocaleString()+'<small>万円</small>'};set(0);
  $('rg').oninput=e=>set(+e.target.value);$('ctl').querySelector('.q').onclick=e=>{const d=e.target.dataset?.d;if(d){beep(700,.03);set(d=='all'?max:amt+ +d)}};$('bid').onclick=()=>submit();
@@ -124,26 +121,25 @@ function submit(){if(phase!='bid')return;phase='wait';clearInterval(tick);my={r:
  if(me==0){pend[0]=my;if(mode=='cpu')pend[1]={r:shown,v:cpu(S,1)};else tell({ready:shown,at:g.at});judge()}else sendBid();save()}
 function judge(){if(me!=0||!g||busy)return;const r=g.bids.length;if(pend[0]?.r==r&&pend[1]?.r==r){g.bids.push([pend[0].v,pend[1].v]);pend=[null,null];save();push();reveal()}}
 async function reveal(){if(busy)return;busy=true;const G=g;
- while(G==g&&shown<g.bids.length){phase='reveal';clearInterval(tick);const before=replay(g,shown),a=replay(g,shown+1),L=a.last;S=before;show('game');bars(before);lots(L.pot);
+ while(G==g&&shown<g.bids.length){phase='reveal';clearInterval(tick);const before=replay(g,shown),a=replay(g,shown+1),L=a.last;S=before;show('game');bars(before);lots(L);
   const pad=(w,t,c='')=>`<div class="pad ${w==me?'':'o'} ${c}"><span class="nm">${w==me?'あなた':esc(g.names[w])}</span><b>${t}</b></div>`;
   $('ctl').innerHTML=`<div class="vs">${pad(me,yen(L.b[me]))}${pad(1-me,'？？？','wait')}</div><p class="msg">いざ、公開！</p>`;for(let i=0;i<7;i++)beep(150+i*22,.06,'sawtooth',.05,i*.1);await wait(950);if(G!=g)break;
   $('ctl').innerHTML=`<div class="vs">${pad(me,yen(L.b[me]),L.w==me?'win':'')}${pad(1-me,yen(L.b[1-me]),L.w==1-me?'win':'')}</div><p class="msg" id="m"></p>`;shake();buzz(L.w==me?[40,40,90]:60);
-  if(L.w<0){$('m').innerHTML=L.lost?'同額！ 没収！<small>最後のカードは誰のものにもなりません</small>':'同額！ 持ち越し！<small>次のカードとまとめて競り直し</small>';tune([300,300])}
-  else{const won=L.w==me,c=L.pot.reduce((t,x)=>t+(x.c||0),0),d=c-L.pay,all=L.pot.every(x=>x.c!==undefined);$('lots').lastElementChild.insertAdjacentHTML('beforeend','<div class="stamp min">落札</div>');
-   $('m').innerHTML=`${won?'あなたが落札！':esc(g.names[L.w])+'が落札！'}<small>${yen(L.pay)}は${won?'相手':'あなた'}の財布へ${all&&Math.abs(d)>=10?`／実際より${Math.round(Math.abs(d)).toLocaleString()}万円${d>0?'お得':'割高'}`:''}</small>`;won?(tune([523,659,784,1047]),burst(70)):tune([330,262])}
-  bars(a);shown++;save();await wait(2500)}
+  {const won=L.w==me,mine=won?L.hi:L.lo,his=won?L.lo:L.hi;$('lots').firstElementChild.insertAdjacentHTML('beforeend',`<div class="stamp min">${L.tie?'抽選':'落札'}</div>`);
+   $('m').innerHTML=`あなたは「${esc(mine.n)}」${won?'！':''}<small>${esc(g.names[1-me])}は「${esc(his.n)}」</small><small>${L.tie?'同額なので抽選で決定。支払いなし':yen(L.pay)+'は'+(won?'相手':'あなた')+'の財布へ'}</small>`;won?(tune([523,659,784,1047]),burst(70)):tune([330,262])}
+  bars(a);shown++;save();await wait(3000)}
  busy=false;if(G!=g){g&&reveal2();return}round()}
 function reveal2(){shown<g.bids.length?reveal():round()}
 async function finish(){if(phase=='end')return;phase='end';clearInterval(tick);const G=g,s=S,w=s.sum[0]==s.sum[1]?-1:s.sum[0]>s.sum[1]?0:1;show('end');
- const col=k=>`<div class="paper cv"><span class="nm" style="display:block">${esc(g.names[k])}</span><ul id="u${k}"></ul><strong id="t${k}">0</strong><p class="small" style="text-align:center;margin-top:6px">実際なら約${Math.round(s.own[k].reduce((t,c)=>t+(c.c||0),0)).toLocaleString()}万円</p></div>`;
+ const col=k=>`<div class="paper cv"><span class="nm" style="display:block">${esc(g.names[k])}</span><ul id="u${k}"></ul><strong id="t${k}">0</strong><p class="small" style="text-align:center;margin-top:6px">この人生<br>約${Math.round(s.own[k].reduce((t,c)=>t+(c.c||0),0)).toLocaleString()}万円</p></div>`;
  $('end').innerHTML=`<h2 class="min res" id="rs">合否判定中</h2><div class="cols">${col(me)}${col(1-me)}</div><div id="aft" class="stack" hidden></div>`;$('snd').hidden=true;scrollTo(0,0);
- const t=[0,0],o=s.own.map(x=>x.slice().sort((a,b)=>a.p-b.p));for(let i=0;i<Math.max(o[0].length,o[1].length);i++){await wait(still?60:430);if(G!=g)return;for(const k of[0,1]){const c=o[k][i];if(!c)continue;t[k]+=c.p;$('u'+k).insertAdjacentHTML('beforeend',`<li class="drop"><span>${esc(c.n)}</span><b>${c.p}</b></li>`);$('t'+k).textContent=t[k]}beep(300+i*70,.09)}
+ const t=[0,0],o=s.own;for(let i=0;i<Math.max(o[0].length,o[1].length);i++){await wait(still?60:430);if(G!=g)return;for(const k of[0,1]){const c=o[k][i];if(!c)continue;t[k]+=c.p;$('u'+k).insertAdjacentHTML('beforeend',`<li class="drop"><span><small>${esc(c.k)}</small>${esc(c.n)}</span><b>${c.p}</b></li>`);$('t'+k).textContent=t[k]}beep(300+i*70,.09)}
  await wait(still?60:800);if(G!=g)return;const win=[...g.wins];if(w>=0)win[w]++;$('rs').textContent=w<0?'補欠合格（引き分け）':w==me?'合格':'不合格';if(w==me){tune([523,659,784,1047,1319]);burst(160);buzz([60,50,60,50,160])}else tune([392,330,262]);
  $('aft').hidden=false;$('snd').hidden=false;$('aft').innerHTML=`<p class="msg">${w<0?'同点！':esc(g.names[w])+'の勝ち　'+Math.abs(s.sum[0]-s.sum[1])+'点差'}<small>通算　${esc(g.names[me])} ${win[me]}勝 − ${win[1-me]}勝 ${esc(g.names[1-me])}</small></p><button class="go" id="again">もう一回</button><button id="quit">最初の画面へ</button><p class="small" id="amsg" role="status"></p>`;
  $('again').onclick=()=>{if(me==0)newGame(win);else{up()?tell({again:g.at}):0;$('amsg').textContent=up()?'相手に再戦を申し込みました…':'接続が切れています。つながるまで少し待ってください。'}};$('quit').onclick=quit}
-function quit(){store.del('ga-game');clearTimeout(relink);g=null;room='';if(peer)peer.destroy();peer=conn=null;clearInterval(tick);phase='';history.replaceState(null,'',location.pathname);home()}
+function quit(){store.del('ga2-game');clearTimeout(relink);g=null;room='';if(peer)peer.destroy();peer=conn=null;clearInterval(tick);phase='';history.replaceState(null,'',location.pathname);home()}
 function home(j){show('home');$('menu').hidden=!!j;$('bjoin').hidden=!j;$('binv').hidden=true;$('hmsg').textContent=j?'ふたり用の対戦に招待されています。名前を入れて参加してください。':''}
-const save=()=>{if(g)store.set('ga-game',{g,mode,me,shown,room})};
+const save=()=>{if(g)store.set('ga2-game',{g,mode,me,shown,room})};
 function newGame(wins){const w=wins||[0,0];g={seed:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,names:g?.names||names,at:Date.now(),bids:[],wins:w};pend=[null,null];shown=0;phase='';save();push();if(!busy)round()}
 let names=['あなた','CPU'];const nm=()=>{const v=$('nm').value.trim().slice(0,8);store.set('ga-name',v);return v};
 // ---- スマホ同士の直接通信。勝敗の判定は部屋を作った側が行う ----
@@ -160,13 +156,13 @@ function hook(c){if(conn&&conn!==c)try{conn.close()}catch{}conn=c;seen=Date.now(
    if(m.again&&g&&m.again==g.at&&g.bids.length>=LOTS){const s=replay(g),w=[...g.wins];if(s.sum[0]!=s.sum[1])w[s.sum[0]>s.sum[1]?0:1]++;newGame(w)}}
   else{if(m.g){const x=clean(m.g);if(!x)return;if(!g||x.at!=g.at){g=x;shown=0;phase='';my=null;save();if(!busy)reveal2()}else if(x.bids.length>g.bids.length){g.bids=x.bids;save();reveal()}else sendBid()}
    if(m.ready!==undefined&&g&&m.at==g.at&&m.ready==shown){opReady=true;if(phase=='wait'&&$('ops'))$('ops').textContent='入札ずみ'}}})}
-function link(){clearTimeout(relink);if(!room)return;if(peer)try{peer.destroy()}catch{}conn=null;const id='gakureki-auction-'+room,o=window.PEER_OPTS||{},p=peer=me?new Peer(o):new Peer(id,o);
+function link(){clearTimeout(relink);if(!room)return;if(peer)try{peer.destroy()}catch{}conn=null;const id='gakureki2-'+room,o=window.PEER_OPTS||{},p=peer=me?new Peer(o):new Peer(id,o);
  p.on('open',()=>{if(peer===p&&me)hook(p.connect(id,{reliable:true}))});p.on('connection',c=>{if(peer===p&&!me)hook(c)});
  p.on('disconnected',()=>{if(peer===p&&!up())later()});p.on('error',()=>{if(peer===p&&!up())later()});if(me)relink=setTimeout(()=>{if(!up())link()},15000);net()}
 setInterval(()=>{if(!room||!peer||!up())return;if(Date.now()-seen>13000){conn=null;link()}else tell({ping:1})},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&(!up()||Date.now()-seen>9000))link()});
 // ---- 入口 ----
-const tag=(location.hash.match(/^#([a-z0-9]{12})$/)||[])[1],old=store.get('ga-game');$('nm').value=store.get('ga-name')||'';
+const tag=(location.hash.match(/^#([a-z0-9]{12})$/)||[])[1],old=store.get('ga2-game');$('nm').value=store.get('ga-name')||'';
 $('bcpu').onclick=()=>{mode='cpu';me=0;g=null;names=[nm()||'あなた','CPU'];newGame()};
 $('bnet').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';mode='net';me=0;g=null;names=[nm()||'相手','相手'];room=[...crypto.getRandomValues(new Uint8Array(12))].map(v=>A[v%A.length]).join('');$('menu').hidden=true;$('binv').hidden=false;$('hmsg').textContent='リンクをLINEで送り、この画面に戻って待ってください。相手が入ると自動で始まります。';link()};
 $('binv').onclick=async e=>{const u=location.origin+location.pathname+'?openExternalBrowser=1#'+room,b=e.target;try{if(navigator.share){await navigator.share({title:'学歴オークション',url:u});return}}catch(x){if(x.name=='AbortError')return}try{await navigator.clipboard.writeText(u);b.textContent='リンクをコピーしました'}catch{$('hmsg').textContent=u}};
