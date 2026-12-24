@@ -1,21 +1,24 @@
 'use strict';
 // ==== 調整する数値 ====
-const C={START:40,UP:.33,FOCUS:3,FMAX:100,STUDY:90,APPLY:20,COUNT:3,SAFE_GAP:1,HAND:3,STEP:2.5,LO:35,HI:72.5};
+const C={START:40,UP:.33,FOCUS:3,FMAX:100,STUDY:90,APPLY:30,COUNT:3,SAFE_GAP:1,HAND:3,STEP:2.5,LO:35,HI:72.5};
 // 妨害カード。tasks:その数の通知を片づけるまで勉強不可 / talks:正しい返事をその回数するまで半減(sec秒たつと自然に終わる)
 const CARDS={
   line:{n:'通知ラッシュ',c:20,tasks:5},
   oya:{n:'親の「勉強しなさい」',c:25,talks:2,sec:12,half:true},
 };
 const SWIPE=70,PRESS=.6; // スワイプと判定する距離(px)、通知の長押しの秒数
-const SLOTS=[{k:'安全校',d:-5,p:.95},{k:'実力相応',d:0,p:.6},{k:'記念受験',d:7.5,p:.15}];
+// 出願の段階。d:基準との偏差値の差 / p:合格率。PER:各段階に並べる大学の数
+const SLOTS=[{k:'安全校',d:-5,p:.95},{k:'堅実',d:-2.5,p:.8},{k:'実力相応',d:0,p:.6},{k:'挑戦',d:2.5,p:.4},{k:'強気',d:5,p:.25},{k:'記念受験',d:7.5,p:.15}],PER=2;
 // CPUの強さ。work:続けて勉強する秒数 / rest:手を止める秒数 / tap:操作の遅さ / atk:手を止めた時に攻撃する確率
 const BOTS=[{n:'やさしい',work:4,rest:2.6,tap:1,atk:.45},{n:'ふつう',work:5,rest:1.2,tap:.6,atk:.75},{n:'つよい',work:5.5,rest:.6,tap:.35,atk:1}];
 // ==== 判定 ====
 const base=v=>Math.floor((v+1e-9)/C.STEP)*C.STEP;
 const tier=(v,i)=>Math.max(C.LO,Math.min(C.HI,base(v)+SLOTS[i].d));
+// 上限72.5で頭打ちになり、同じ偏差値で合格率だけ低くなる段階は出さない
+const slots=v=>SLOTS.map((_,i)=>i).filter(i=>!i||tier(v,i)>tier(v,i-1));
 // a,b:{sc:最終偏差値, h:出願先の偏差値, ok:合格か}。0か1で勝者、-1は引き分け
 function judge(a,b){const x=a.ok?a.h:0,y=b.ok?b.h:0;if(x!==y)return x>y?0:1;const p=Math.round(a.sc*10),q=Math.round(b.sc*10);return p===q?-1:p>q?0:1}
-if(typeof module!=='undefined')module.exports={C,CARDS,SLOTS,base,tier,judge};
+if(typeof module!=='undefined')module.exports={C,CARDS,SLOTS,base,tier,slots,judge};
 if(typeof document!=='undefined')(()=>{
 const $=i=>document.getElementById(i),now=()=>performance.now(),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pick=a=>a[Math.floor(Math.random()*a.length)],has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),num=(v,a,b)=>Math.max(a,Math.min(b,+v||0)),str=(v,n)=>String(v??'').slice(0,n);
@@ -83,7 +86,7 @@ function botStep(dt){const b=bot,L=BOTS[cpu];while(b.got<my.atk.length)b.q.push(
     if(!b.work&&Math.random()<L.atk&&my.q.length<2){const i=b.hand.map((k,i)=>i).filter(i=>CARDS[b.hand[i]].c<=b.f);if(i.length){const j=pick(i),k=b.hand[j];b.f-=CARDS[k].c;b.atk.push(k);b.hand[j]=pick(Object.keys(CARDS));my.got++;my.q.push(k)}}}
   if(b.work&&!stop){b.sc+=C.UP*dt*(b.cur&&CARDS[b.cur.k].half?.5:1);b.f=Math.min(C.FMAX,b.f+C.FOCUS*dt)}
   Object.assign(op,{sc:b.sc,cur:b.cur?b.cur.k:'',q:b.q.length,hold:b.work&&!stop,log:b.atk})}
-function botApply(){if(op.ch||H.t<bot.think)return;const d=bot.sc-my.sc,p=d>=5?[.7,.95]:d<=-5?[.1,.6]:[.3,.85],r=Math.random(),i=r<p[0]?0:r<p[1]?1:2,u=pick(near(tier(bot.sc,i)));op.ch={i,sc:bot.sc,n:u.name,f:u.faculty,h:u.hensachi}}
+function botApply(){if(op.ch||H.t<bot.think)return;const d=bot.sc-my.sc,w=d>=5?[5,3,2,0,0,0]:d<=-5?[1,2,6,4,4,3]:[3,5,6,3,2,1],l=slots(bot.sc).flatMap(i=>Array(w[i]).fill(i)),i=pick(l),u=uni(bot.sc,i,1)[0];op.ch={...u,i,sc:bot.sc}}
 // 長押し。指が外れた時、画面を切り替えた時、着信などで中断された時は必ず解除する
 const st=$('st'),free=()=>{if(hold===null)return;hold=null;if(view==='game'){draw();send()}},press=id=>{if(hold!==null||!['count','study'].includes(H?.ph))return;hold=id;draw();send()};
 st.addEventListener('pointerdown',e=>{if(e.button>0)return;try{st.releasePointerCapture(e.pointerId)}catch{}press(e.pointerId)});
@@ -95,13 +98,16 @@ addEventListener('blur',free);addEventListener('pagehide',free);$('game').addEve
 
 // ---- 出願と発表 ----
 function near(h){const g=v=>unis.filter(u=>u.hensachi===v);if(g(h).length)return g(h);const v=unis.map(u=>u.hensachi).sort((a,b)=>Math.abs(a-h)-Math.abs(b-h))[0];return g(v)}
-function openApply(){hold=null;my.cur=null;my.q=[];if(!my.opt)my.opt=SLOTS.map((s,i)=>{const u=pick(near(tier(my.sc,i)));return{n:u.name,f:u.faculty,h:u.hensachi}});
-  $('apply').innerHTML=`<h2>出願先を選ぶ</h2><p>最終偏差値 ${my.sc.toFixed(1)}（基準 ${base(my.sc).toFixed(1)}）　残り<span id="at"></span>秒</p>${my.opt.map((o,i)=>`<button class="uni" data-i="${i}"><b>${esc(o.n)}</b><span>${esc(o.f)}　${SLOTS[i].k}</span><i>${o.h.toFixed(1)}<small>合格率 ${Math.round(SLOTS[i].p*100)}%</small></i></button>`).join('')}<p id="am" role="status">時間切れになると安全校に出願します。</p><p class="small">${esc(srcText())}</p>`;show('apply');mark()}
-function mark(){if(my.ch===null)return;for(const b of $('apply').querySelectorAll('.uni')){b.disabled=true;b.classList.toggle('sel',+b.dataset.i===my.ch)}}
-function choose(i){if(my.ch!==null||!my.opt)return;my.ch=i;mark();Sound.play('apply');$('am').textContent='出願しました。相手の出願を待っています。';send()}
+const uni=(v,i,n)=>mix(near(tier(v,i))).slice(0,n).map(u=>({s:i,n:u.name,f:u.faculty,h:u.hensachi}));
+function openApply(){hold=null;my.cur=null;my.q=[];if(my.opt?.[0]?.s===undefined)my.opt=slots(my.sc).flatMap(i=>uni(my.sc,i,PER));
+  $('apply').innerHTML=`<div class="ah"><h2>出願先を選ぶ</h2><b>残り<span id="at"></span>秒</b><p>最終偏差値 ${my.sc.toFixed(1)}（基準 ${base(my.sc).toFixed(1)}）</p></div><div id="opts"></div><button id="re">ほかの大学を見る</button><p id="am" role="status">時間切れになると安全校に出願します。</p><p class="small">${esc(srcText())}</p>`;
+  $('re').onclick=()=>{if(my.ch!==null||!live())return;my.opt=slots(my.sc).flatMap(i=>uni(my.sc,i,PER));Sound.play('tap');options()};options();show('apply');mark()}
+function options(){$('opts').innerHTML=slots(my.sc).map(i=>{const l=my.opt.map((o,x)=>[o,x]).filter(([o])=>o.s===i);return `<div class="sl"><p><b>${SLOTS[i].k}</b><span>偏差値 ${l[0][0].h.toFixed(1)}</span><i>合格率 ${Math.round(SLOTS[i].p*100)}%</i></p><div>${l.map(([o,x])=>`<button class="uni" data-i="${x}"><b>${esc(o.n)}</b><span>${esc(o.f)}</span></button>`).join('')}</div></div>`}).join('')}
+function mark(){if(my.ch===null)return;$('re').disabled=true;for(const b of $('apply').querySelectorAll('.uni')){b.disabled=true;b.classList.toggle('sel',+b.dataset.i===my.ch)}}
+function choose(i){if(my.ch!==null||!my.opt?.[i])return;my.ch=i;mark();Sound.play('apply');$('am').textContent=`${my.opt[i].n}に出願しました。相手の出願を待っています。`;send()}
 $('apply').onclick=e=>{const b=e.target.closest('.uni');if(b&&live())choose(+b.dataset.i)};
-const mine=()=>my.ch===null||!my.opt?null:{i:my.ch,sc:my.sc,...my.opt[my.ch]};
-function clean(c){if(!c||![0,1,2].includes(c.i))return null;return{i:c.i,sc:num(c.sc,0,99),n:str(c.n,40),f:str(c.f,40),h:num(c.h,C.LO,C.HI)}}
+const mine=()=>my.ch===null||!my.opt?null:{...my.opt[my.ch],i:my.opt[my.ch].s,sc:my.sc};
+function clean(c){if(!c||!SLOTS[c.i])return null;return{i:c.i,sc:num(c.sc,0,99),n:str(c.n,40),f:str(c.f,40),h:num(c.h,C.LO,C.HI)}}
 function openShow(){const r=H.res,o=[me,1-me],card=k=>`<div class="slip shut" id="r${k}"><p class="nm">${esc(names[k])}　${SLOTS[r.a[k].i].k}</p><p>${esc(r.a[k].n)} ${esc(r.a[k].f)}</p><h2>発表待ち</h2><p>大学の偏差値 ${r.a[k].h.toFixed(1)}</p></div>`;
   $('show').innerHTML=`<h2 class="win" id="wn">合格発表</h2>${o.map(card).join('')}<div id="aft" class="stack" hidden></div>`;show('show');revealAt=now();Sound.play('drum')}
 function reveal(){const r=H.res,e=now()-revealAt,one=k=>{const d=$('r'+k);if(!d.classList.contains('shut'))return;d.classList.remove('shut');const h=d.querySelector('h2');h.textContent=r.a[k].ok?'合格':'浪人';h.className=r.a[k].ok?'':'ng';Sound.play(r.a[k].ok?'pass':'fail')};
@@ -147,7 +153,7 @@ function hook(c){if(me){conn=c;seen=0}
   c.on('close',()=>{if(conn===c){conn=null;if(me)later(800)}});
   c.on('data',m=>{if(!me&&conn!==c){if(!m||typeof m.hi!=='string')return;if(guest&&guest!==m.hi){c.send({full:1});return}guest=m.hi;const o=conn;conn=c;if(o)try{o.close()}catch{}seen=now();send();return}if(conn!==c)return;seen=now();recv(m)})}
 function later(t=2500){clearTimeout(relink);relink=setTimeout(link,t)}
-function link(){clearTimeout(relink);if(!room)return;if(peer)try{peer.destroy()}catch{}conn=null;const id='juken-bougai-1-'+room,o=window.PEER_OPTS||{},p=peer=me?new Peer(o):new Peer(id,o);
+function link(){clearTimeout(relink);if(!room)return;if(peer)try{peer.destroy()}catch{}conn=null;const id='juken-bougai-2-'+room,o=window.PEER_OPTS||{},p=peer=me?new Peer(o):new Peer(id,o);
   p.on('open',()=>{if(peer===p&&me)hook(p.connect(id,{reliable:true}))});p.on('connection',c=>{if(peer===p&&!me)hook(c)});
   p.on('disconnected',()=>{if(peer===p&&!live())later()});p.on('error',()=>{if(peer===p&&!live())later()});if(me)relink=setTimeout(()=>{if(!live())link()},12000)}
 setInterval(()=>{if(room&&me&&conn&&conn.open&&now()-seen>6000)link();else if(room&&!me&&peer&&(peer.destroyed||peer.disconnected)&&!live())link()},2000);
@@ -155,7 +161,7 @@ document.addEventListener('visibilitychange',()=>{free();if(!document.hidden&&ro
 
 // ---- 入口 ----
 let uniErr='';
-fetch('universities.json?v=59a59313').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{meta=d.meta||{};const u=(d.universities||[]).filter(u=>u.name&&u.faculty&&Number.isFinite(u.hensachi));if(!u.length)throw 0;unis=u;document.querySelector('#home .src').textContent=srcText()}).catch(()=>{uniErr='大学データを読み込めませんでした。ページを開き直してください。'});
+fetch('universities.json?v=b40195c6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{meta=d.meta||{};const u=(d.universities||[]).filter(u=>u.name&&u.faculty&&Number.isFinite(u.hensachi));if(!u.length)throw 0;unis=u;document.querySelector('#home .src').textContent=srcText()}).catch(()=>{uniErr='大学データを読み込めませんでした。ページを開き直してください。'});
 function enter(m,r,n){cpu=-1;me=m;room=r;tok=crypto.randomUUID();guest='';names=['',''];names[me]=n;H=newH(0);reset();lobby();show('lobby');link()}
 const nm=d=>{const v=$('nm').value.trim().slice(0,8);keep.set(localStorage,'ga-name',v);return v||d},A='abcdefghjkmnpqrstuvwxyz23456789',ok=v=>new RegExp(`^[${A}]{6}$`).test(v);
 $('nm').value=keep.get(localStorage,'ga-name')||'';
