@@ -29,7 +29,7 @@ input{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:12px;
 #tm{background:var(--ink);color:#fff;border-radius:10px;padding:5px 12px;text-align:center;font-size:32px;min-width:92px}#tm small{display:block;font-size:15px;line-height:1.3}
 .op{text-align:right}.op b{font-size:26px;line-height:1.1;color:var(--blue);font-variant-numeric:tabular-nums}.op p{font-size:14px;line-height:1.3}
 #mid{flex:1;min-height:0;position:relative;background:#fff;border:3px solid var(--ink);border-radius:6px;overflow:hidden}
-#gr{position:absolute;inset:0;width:100%;height:100%}#me{position:absolute;left:12px;top:8px;color:#b80d47}#me b{display:block;font-size:clamp(52px,17vw,78px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}#me.off{color:#6b665c}
+#gr{position:absolute;inset:0;width:100%;height:100%}#me{position:absolute;left:12px;top:8px;color:#b80d47}#me b{display:block;font-size:clamp(52px,17vw,78px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}#me.low{top:auto;bottom:34px}#me.off{color:#6b665c}
 #say{position:absolute;right:10px;bottom:6px;left:10px;text-align:right;font-size:15px}
 #fx{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:5px;padding:5px;background:#dcebff}
 #fx button{flex:1;min-height:0;text-align:left;border-color:var(--blue);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:3px 12px;line-height:1.25;animation:dr .25s backwards}#fx button svg{width:32px;height:32px}#fx small{display:block;font-size:13px;font-weight:500}#fx .gone{visibility:hidden}@keyframes dr{from{transform:translateY(-40px);opacity:0}}
@@ -45,7 +45,7 @@ input{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:12px;
 .sl p{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5}.sl p b{font-size:16px}.sl p i{font-style:normal;margin-left:auto;font-weight:900;color:#a50b40}.sl div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.uni{padding:6px 8px;line-height:1.25;min-height:56px}.uni b,.uni span{word-break:auto-phrase}.uni b{display:block;font-size:16px}.uni span{font-weight:500;font-size:13px}.uni.sel{background:var(--pink);color:#fff;opacity:1}
 .slip{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:18px 14px;text-align:center;box-shadow:0 7px 0 var(--ink)}.slip h2{font-size:clamp(44px,15vw,68px);margin:4px 0;color:var(--pink)}.slip h2.ng{color:var(--blue)}.slip.shut{background:#e9d9b0;box-shadow:none}.slip.shut h2{color:var(--ink)}
 .win{font-size:clamp(36px,11.5vw,54px);text-align:center}
-table{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums;border:3px solid var(--ink)}td,th{border-top:1px solid var(--line);padding:8px 6px;width:33%;text-align:center}td:nth-child(2),th:nth-child(2){font-size:14px;font-weight:500}
+table{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums;border:3px solid var(--ink)}td,th{border-top:1px solid var(--line);padding:8px 6px;width:33%;text-align:center}td[colspan]{width:auto}td:nth-child(2),th:nth-child(2){font-size:14px;font-weight:500}
 @media(max-height:700px){#hand button{min-height:78px}#hand svg{width:30px;height:30px}#st{min-height:88px;font-size:28px}#game{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -58,11 +58,11 @@ table{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:t
 <p>ひとりで遊ぶ（CPU対戦）</p><div class="bots" id="bots"></div>
 <p class="small" id="hmsg" role="status"></p>
 <div class="two"><button id="bgm"></button><button id="sfx"></button></div>
-<h2>あそび方</h2><ol class="small"><li>「勉強」を長押しすると、偏差値と集中力が上がる。勉強は90秒</li><li>指を離すと、集中力で妨害カードを送れる。押しながらは送れない</li><li>通知が来たら、横にスワイプ・長押し・3回タップで全部片づけるまで勉強できない</li><li>親が来たら、感じのいい返事を2回選ぶと帰る。怒らせると返事が増える</li><li>90秒後、最大12校から出願先を1つ選ぶ。偏差値が高い大学ほど合格率は低い</li><li>合格した大学の偏差値が高いほうの勝ち。不合格は浪人</li><li>2人とも浪人か同点なら、最終偏差値で決まる</li></ol><p class="small src"></p></section>
+<h2>あそび方</h2><ol class="small"><li>「勉強」を長押しすると、偏差値と集中力が上がる。勉強は90秒</li><li>指を離すと、集中力で妨害カードを送れる。押しながらは送れない</li><li>通知が来たら、横にスワイプ・長押し・3回タップで全部片づけるまで勉強できない</li><li>親が来たら、感じのいい返事を2回選ぶと帰る。怒らせると返事が増える</li><li>90秒後、最大12校から出願先を1つ選ぶ。偏差値が高い大学ほど合格率は低い</li><li>合格した大学の偏差値が高いほうの勝ち。不合格は浪人</li><li>2人とも落ちたら「浪人編」。45秒勉強して、もう一度受験する（最大3浪）</li><li>3浪しても決まらない時と同点の時は、最終偏差値で決まる</li></ol><p class="small src"></p></section>
 <section id="lobby" class="w stack" hidden><h2>部屋</h2><div class="code">部屋のコード<b id="rc"></b></div><button id="inv">招待リンクを送る</button><div class="two" id="seats"></div><p id="lmsg" role="status"></p><button class="go" id="rd" disabled>準備完了</button><button class="out">部屋を出る</button></section>
 <main id="game" class="w" hidden><div class="top"><div id="tm" class="big"></div><button id="snd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3Z" fill="currentColor"/><path class="w1" d="M17 8q3 4 0 8M20 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="w0" d="m17 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="op"><p class="nm" id="on"></p><b id="os"></b><p id="ost"></p></div></div>
 <div id="mid"><svg id="gr" aria-hidden="true"></svg><div id="me">あなたの偏差値<b></b></div><p id="say" role="status"></p><div id="fx" hidden></div></div>
 <div id="fo"><span>集中力</span><div><i></i></div><b></b></div><div id="hand"></div><button id="st" class="big"></button></main>
 <section id="apply" class="w stack" hidden></section><section id="show" class="w stack" hidden></section>
 <div id="cover" class="big" role="status" hidden></div>
-<script src="peerjs.min.js"></script><script src="sound.js?v=680d0d21"></script><script src="game.js?v=b924af68"></script></body></html>
+<script src="peerjs.min.js"></script><script src="sound.js?v=680d0d21"></script><script src="game.js?v=a2e0d4a7"></script></body></html>
