@@ -19,6 +19,7 @@ svg{display:block}ol{padding-left:1.4em}
 #pic{width:100vw;margin-left:calc(50% - 50vw);background:#26305e}#pic svg{width:min(100%,560px);margin:auto}
 input{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;background:#fff}
 .join{display:grid;grid-template-columns:1fr auto;gap:8px}.join input{letter-spacing:.12em}.join button{padding-inline:20px}
+.bots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .code{background:#fff;border:3px solid var(--ink);border-radius:12px;text-align:center;padding:12px}.code b{display:block;font-size:44px;line-height:1.2;letter-spacing:.12em}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seat{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px;text-align:center}.seat.ok{background:var(--pink);color:#fff}
 #game{height:100dvh;min-height:540px;display:flex;flex-direction:column;gap:9px;padding-block:8px 12px}
@@ -50,6 +51,7 @@ table{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:t
 <label>あなたの名前<input id="nm" maxlength="8" placeholder="なまえ" autocomplete="off"></label>
 <button class="go" id="mk">部屋を作る</button>
 <label for="cd">届いたコードで入る</label><div class="join"><input id="cd" maxlength="6" placeholder="6文字" autocapitalize="none" autocomplete="off" spellcheck="false"><button id="jn">入る</button></div>
+<p>ひとりで遊ぶ（CPU対戦）</p><div class="bots" id="bots"></div>
 <p class="small" id="hmsg" role="status"></p>
 <h2>あそび方</h2><ol class="small"><li>「勉強」を長押しすると、偏差値と集中力が上がる。勉強は90秒</li><li>指を離すと、集中力で妨害カードを送れる。押しながらは送れない</li><li>90秒後、3つの出願先から1つを選ぶ。強気なほど合格率は低い</li><li>合格した大学の偏差値が高いほうの勝ち。不合格は浪人</li><li>2人とも浪人か同点なら、最終偏差値で決まる</li></ol><p class="small src"></p></section>
 <section id="lobby" class="w stack" hidden><h2>部屋</h2><div class="code">部屋のコード<b id="rc"></b></div><button id="inv">招待リンクを送る</button><div class="two" id="seats"></div><p id="lmsg" role="status"></p><button class="go" id="rd" disabled>準備完了</button><button class="out">部屋を出る</button></section>
