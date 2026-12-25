@@ -11,7 +11,7 @@ function tone(f,at,d,v,type='square',to=0){const o=ac.createOscillator(),g=ac.cr
 function hiss(at,d,v,f=7000){const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;q.type='highpass';q.frequency.value=f;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);s.connect(q).connect(g).connect(out);s.start(at);s.stop(at+d)}
 const seq=(a,gap,d,v,type)=>a.forEach((m,i)=>m&&tone(hz(m),ac.currentTime+i*gap,d,v,type));
 const FX={
-  tap:t=>tone(900,t,.05,.07),count:t=>tone(440,t,.12,.12),go:t=>{tone(880,t,.4,.14);tone(1320,t,.4,.07)},
+  pen:t=>hiss(t,.03,.07,3500),tap:t=>tone(900,t,.05,.07),count:t=>tone(440,t,.12,.12),go:t=>{tone(880,t,.4,.14);tone(1320,t,.4,.07)},
   up:t=>{tone(1319,t,.07,.05,'triangle');tone(1760,t+.06,.1,.05,'triangle')},no:t=>tone(150,t,.18,.13,'sawtooth',90),
   send:t=>{tone(300,t,.22,.12,'sawtooth',1500);hiss(t,.2,.08,2500)},line:t=>{for(let i=0;i<5;i++)tone(i%2?1568:1175,t+i*.09,.08,.11,'triangle')},
   oya:t=>{tone(196,t,.3,.17,'sawtooth',130);tone(185,t+.16,.4,.17,'sawtooth',98);hiss(t,.12,.12,900)},

@@ -20,10 +20,11 @@ svg{display:block}ol{padding-left:1.4em}
 input{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;background:#fff}
 .join{display:grid;grid-template-columns:1fr auto;gap:8px}.join input{letter-spacing:.12em}.join button{padding-inline:20px}
 .bots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#mk{order:1}#jb{order:2}#mk~#jb~*{order:3}.inv #jb{order:0}.inv .join{grid-template-columns:1fr}.inv #cd{font-size:26px;text-align:center}.inv #jn{font-size:28px;min-height:76px}.inv #mk{min-height:44px;border:0;background:none;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.inv #pic svg{height:120px}#home.inv h1{font-size:34px}#home.inv h1 br,#home.inv h1+p{display:none}#pic,#home h1,#home h1+p,#home>label{order:-1}
 .code{background:#fff;border:3px solid var(--ink);border-radius:12px;text-align:center;padding:12px}.code b{display:block;font-size:44px;line-height:1.2;letter-spacing:.12em}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seat{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px;text-align:center}.seat.ok{background:var(--pink);color:#fff}
 #game{height:100dvh;min-height:540px;display:flex;flex-direction:column;gap:9px;padding-block:8px 12px}
-#game,#game *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game{touch-action:pan-y}#game,#game *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #snd{width:48px;padding:8px}#snd .w0,#snd.off .w1{display:none}#snd.off .w0{display:inline}
 .top{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:center}
 #tm{background:var(--ink);color:#fff;border-radius:10px;padding:5px 12px;text-align:center;font-size:32px;min-width:92px}#tm small{display:block;font-size:15px;line-height:1.3}
@@ -54,15 +55,15 @@ table{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:t
 <h1>受験妨害<br>バトル</h1><p>偏差値を上げろ。相手の勉強はじゃましろ。受かった大学の偏差値が高いほうの勝ち。</p>
 <label>あなたの名前<input id="nm" maxlength="8" placeholder="なまえ" autocomplete="off"></label>
 <button class="go" id="mk">部屋を作る</button>
-<label for="cd">届いたコードで入る</label><div class="join"><input id="cd" maxlength="6" placeholder="6文字" autocapitalize="none" autocomplete="off" spellcheck="false"><button id="jn">入る</button></div>
+<div id="jb" class="stack"><label for="cd">届いたコードで入る</label><div class="join"><input id="cd" maxlength="6" placeholder="6文字" autocapitalize="none" autocomplete="off" spellcheck="false"><button id="jn">入る</button></div></div>
 <p>ひとりで遊ぶ（CPU対戦）</p><div class="bots" id="bots"></div>
 <p class="small" id="hmsg" role="status"></p>
 <div class="two"><button id="bgm"></button><button id="sfx"></button></div>
-<h2>あそび方</h2><ol class="small"><li>「勉強」を長押しすると、偏差値と集中力が上がる。勉強は90秒</li><li>指を離すと、集中力で妨害カードを送れる。押しながらは送れない</li><li>通知が来たら、横にスワイプ・長押し・3回タップで全部片づけるまで勉強できない</li><li>親が来たら、感じのいい返事を2回選ぶと帰る。怒らせると返事が増える</li><li>90秒後、最大12校から出願先を1つ選ぶ。偏差値が高い大学ほど合格率は低い</li><li>合格した大学の偏差値が高いほうの勝ち。不合格は浪人</li><li>2人とも落ちたら「浪人編」。45秒勉強して、もう一度受験する（最大3浪）</li><li>3浪しても決まらない時と同点の時は、最終偏差値で決まる</li></ol><p class="small src"></p></section>
+<h2>あそび方</h2><ol class="small"><li>「勉強」を連打すると、偏差値と集中力が上がる。勉強は90秒</li><li>連打を止めると、集中力で妨害カードを送れる。連打しながらは送れない</li><li>通知が来たら、横にスワイプ・長押し・3回タップで全部片づけるまで勉強できない</li><li>親が来たら、感じのいい返事を2回選ぶと帰る。怒らせると返事が増える</li><li>90秒後、最大12校から出願先を1つ選ぶ。偏差値が高い大学ほど合格率は低い</li><li>合格した大学の偏差値が高いほうの勝ち。不合格は浪人</li><li>2人とも落ちたら「浪人編」。45秒勉強して、もう一度受験する（最大3浪）</li><li>3浪しても決まらない時と同点の時は、最終偏差値で決まる</li></ol><p class="small src"></p></section>
 <section id="lobby" class="w stack" hidden><h2>部屋</h2><div class="code">部屋のコード<b id="rc"></b></div><button id="inv">招待リンクを送る</button><div class="two" id="seats"></div><p id="lmsg" role="status"></p><button class="go" id="rd" disabled>準備完了</button><button class="out">部屋を出る</button></section>
 <main id="game" class="w" hidden><div class="top"><div id="tm" class="big"></div><button id="snd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3Z" fill="currentColor"/><path class="w1" d="M17 8q3 4 0 8M20 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="w0" d="m17 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="op"><p class="nm" id="on"></p><b id="os"></b><p id="ost"></p></div></div>
 <div id="mid"><svg id="gr" aria-hidden="true"></svg><div id="me">あなたの偏差値<b></b></div><p id="say" role="status"></p><div id="fx" hidden></div></div>
 <div id="fo"><span>集中力</span><div><i></i></div><b></b></div><div id="hand"></div><button id="st" class="big"></button></main>
 <section id="apply" class="w stack" hidden></section><section id="show" class="w stack" hidden></section>
 <div id="cover" class="big" role="status" hidden></div>
-<script src="peerjs.min.js"></script><script src="sound.js?v=680d0d21"></script><script src="game.js?v=a2e0d4a7"></script></body></html>
+<script src="peerjs.min.js"></script><script src="sound.js?v=3f532e5a"></script><script src="game.js?v=a91e509e"></script></body></html>
