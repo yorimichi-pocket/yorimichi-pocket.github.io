@@ -15,6 +15,7 @@ const FX={
   up:t=>{tone(1319,t,.07,.05,'triangle');tone(1760,t+.06,.1,.05,'triangle')},no:t=>tone(150,t,.18,.13,'sawtooth',90),
   send:t=>{tone(300,t,.22,.12,'sawtooth',1500);hiss(t,.2,.08,2500)},line:t=>{for(let i=0;i<5;i++)tone(i%2?1568:1175,t+i*.09,.08,.11,'triangle')},
   oya:t=>{tone(196,t,.3,.17,'sawtooth',130);tone(185,t+.16,.4,.17,'sawtooth',98);hiss(t,.12,.12,900)},
+  ramen:t=>{for(let i=0;i<4;i++)hiss(t+i*.13,.12,.11,1200+i*500)},mount:t=>{[330,392,330,262].forEach((f,i)=>tone(f,t+i*.11,.1,.11,'square'))},oshi:()=>seq([79,79,79,84,0,83,84,88],.08,.16,.12,'square'),
   clear:t=>{tone(700,t,.09,.1,'triangle',1500)},done:()=>seq([72,76,79,84],.07,.16,.13,'triangle'),tick:t=>tone(1200,t,.05,.1),
   bell:()=>seq([76,72,74,67],.24,.5,.13,'triangle'),apply:()=>seq([67,74],.1,.25,.13,'triangle'),drum:t=>{for(let i=0;i<22;i++)hiss(t+i*.05,.05,.04+i*.004,500)},
   pass:()=>seq([72,76,79,84,88],.09,.4,.14,'triangle'),fail:()=>seq([64,63,62,61],.16,.35,.12,'sawtooth'),win:()=>seq([72,72,72,76,79,0,76,79,84],.11,.35,.13,'square'),lose:()=>seq([69,65,62,57],.22,.5,.13,'triangle')};
