@@ -30,6 +30,8 @@ const $=i=>document.getElementById(i),now=()=>performance.now(),esc=t=>String(t)
 const pick=a=>a[Math.floor(Math.random()*a.length)],has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),num=(v,a,b)=>Math.max(a,Math.min(b,+v||0)),str=(v,n)=>String(v??'').slice(0,n);
 const VB={line:'0 0 64 64',oya:'0 0 120 130'},ico=k=>`<svg viewBox="${VB[k]}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const keep={get:(s,k)=>{try{return JSON.parse(s.getItem(k))}catch{return null}},set:(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch{}}};
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(v=>v.toString(16).padStart(2,'0')).join('');
+const dev=keep.get(localStorage,'jb-dev')||rid();keep.set(localStorage,'jb-dev',dev); // この端末の目印。入り直しても同じ人だと分かるようにする
 const NOTE=[['グループ「3年2組」','合格したらどこ行く？'],['友だち','いま何してる？ひま？'],['友だち','ねえ見てこの動画'],['グループ「部活」','写真32枚を追加'],['友だち','勉強してないよね？'],['ゲーム','スタミナ全回復！'],['友だち','通話しよ']];
 // [親のことば, 正しい返事, まちがい, まちがい]
 const TALK=[['勉強しなさい！','いまやってるところ','あとでやる','うるさいなあ'],['いまスマホ見てたでしょ','英単語を調べてた','見てたけど何か？','あと5分だけ'],['部屋、片づけなさい','勉強が終わったらやるね','これは芸術','代わりにやって'],['まだ起きてるの？','この1問で寝るよ','朝まで遊ぶ','寝てるよ'],['夜食、食べる？','ありがとう、もらう','話しかけないで','3人前で'],['模試、どうだったの？','まちがいを復習してる','なくした','聞かないで'],['となりの子は塾ですって','わたしもがんばる','じゃあ、となりの子になる','へえ、で？']];
@@ -37,7 +39,7 @@ const DO={swipe:'横にスワイプ',press:'長押し',tap:'3回タップ'},mix=
 const talk=old=>{const t=pick(TALK.map((_,i)=>i).filter(i=>i!==old));return{t,o:mix([1,2,3])}};
 function effect(k,id){const c=CARDS[k];return c.tasks?{k,id,n:c.tasks,list:mix(NOTE).slice(0,c.tasks).map((x,i)=>({x,g:['swipe','press','tap','swipe','press'][i],n:3})).sort(()=>Math.random()-.5)}:{k,id,s:c.sec,left:c.talks,turn:0,...talk(-1)}}
 
-let me=0,room='',tok='',names=['',''],H=null,my=null,op=null,unis=null,meta={},tapAt=-1e9,last=now(),conn=null,peer=null,seen=0,relink=0,guest='',view='home',revealAt=0,fxNow='',cpu=-1,bot=null; // cpu:CPU戦の強さ(-1なら通信対戦)
+let me=0,room='',tok='',names=['',''],H=null,my=null,op=null,unis=null,meta={},tapAt=-1e9,last=now(),conn=null,peer=null,seen=0,relink=0,guest='',gs='',linkAt=0,tries=0,why='',view='home',revealAt=0,fxNow='',cpu=-1,bot=null; // cpu:CPU戦の強さ(-1なら通信対戦)
 // H:試合の進行(部屋を作った側が決め、相手はそれに従う) my:自分の状態 op:相手の状態
 const newH=id=>({id,ph:'lobby',t:0,res:null,y:0});
 const fresh=()=>({sc:C.START,f:0,hand:Array.from({length:C.HAND},()=>pick(Object.keys(CARDS))),cur:null,inv:0,q:[],atk:[],got:0,ready:false,opt:null,ch:null,log:[],taps:0});
@@ -51,7 +53,7 @@ function show(id){view=id;for(const k of['home','lobby','game','apply','show'])$
 function srcText(){const t=meta.source?`偏差値の出典：${meta.source}（${meta.year}）。`:'';return `${t}このゲームは実際の合否や大学とは関係ありません。`}
 function say(t){$('say').textContent=t}
 function lobby(){const f=(i,n,r)=>`<div class="seat ${r?'ok':''}"><div class="nm">${esc(n||'？')}</div>${r?'準備完了':i===me?'準備中':live()?'準備中':'まだ来ていない'}</div>`;$('seats').innerHTML=f(me,names[me],my.ready)+f(1-me,names[1-me],op.ready&&live());$('rc').textContent=room;$('inv').hidden=!!me;
-  $('rd').disabled=!live()||my.ready||!unis;$('rd').textContent=my.ready?'相手を待っています':'準備完了';if(!unis)$('lmsg').textContent=uniErr||'大学データを読み込み中…';else $('lmsg').textContent=live()?'2人とも準備完了を押すと始まります。':me?'部屋に入っています… 1分待ってもつながらないときは、2人ともWi-Fiに切り替えて開き直してください。':'リンクかコードを相手に送り、この画面のまま待ってください。'}
+  $('rd').disabled=!live()||my.ready||!unis;$('rd').textContent=my.ready?'相手を待っています':'準備完了';if(!unis)$('lmsg').textContent=uniErr||'大学データを読み込み中…';else $('lmsg').textContent=live()?my.ready?'相手が準備完了を押すのを待っています。':op.ready?'相手は準備完了です。あなたも押すと始まります。':'2人とも準備完了を押すと始まります。':why==='none'?'部屋が見つかりません。コードと、相手がこの部屋の画面を開いているかを確かめてください。自動で探し続けます。':tries>1?'相手は見つかりましたが、通信がつながりません。2人とも同じWi-Fiにするか、回線を切り替えてください。自動でやり直しています。':me?'部屋に入っています…':'リンクかコードを相手に送り、この画面のまま待ってください。'}
 function hand(){const h=my.hand.map((k,i)=>{const c=CARDS[k];return `<button data-i="${i}" class="${my.f<c.c||busy()?'no':''}">${ico(k)}${c.n}<small>集中力 ${c.c}</small></button>`}).join('');if($('hand').dataset.h!==h){$('hand').dataset.h=h;$('hand').innerHTML=h}}
 function draw(){const t=Math.max(0,dur()-(H.ph==='study'?H.t:0)),g=Math.min(2,Math.floor(H.t/(C.STUDY/3))),s=`<small>${H.y?H.y+'浪':'高'+(g+1)}</small>${Math.ceil(t)}`;if($('tm').dataset.s!==s){$('tm').dataset.s=s;$('tm').innerHTML=s}
   $('on').textContent=(names[1-me]||'相手')+'の偏差値';$('os').textContent=op.sc.toFixed(1);$('ost').textContent=has(CARDS,op.cur)?CARDS[op.cur].n+'を受けている'+(op.q?`（あと${op.q}件）`:''):op.hold?'勉強している':'手が止まっている';
@@ -147,33 +149,49 @@ let beat='';function sound(on,run){const p=H.ph,g=H.y?2+H.y:Math.min(2,Math.floo
 function sw(){for(const[k,n]of[['bgm','BGM'],['sfx','効果音']]){const b=$(k);b.textContent=`${n} ${Sound.on[k]?'あり':'なし'}`;b.setAttribute('aria-pressed',Sound.on[k])}const a=Sound.on.bgm||Sound.on.sfx;$('snd').classList.toggle('off',!a);$('snd').setAttribute('aria-label',a?'音を消す':'音を出す')}
 for(const k of['bgm','sfx'])$(k).onclick=()=>{Sound.set(k,!Sound.on[k]);sw()};$('snd').onclick=()=>{const v=!(Sound.on.bgm||Sound.on.sfx);Sound.set('bgm',v);Sound.set('sfx',v);sw()};sw();
 setInterval(loop,50);
-setInterval(()=>{if(!H)return;send();keep.set(sessionStorage,'jb',{me,room,tok,guest,names,H,my,op,cpu,bot})},500);
+const save=()=>{if(H)keep.set(sessionStorage,'jb',{me,room,tok,guest,gs,names,H,my,op,cpu,bot})};
+setInterval(()=>{if(H){send();save()}},500);
 
 // ---- 通信。約0.5秒ごとに自分の状態を送る。妨害は「送った順の一覧」で渡すので、切れても取りこぼさない ----
 function send(){if(!conn||!conn.open||!H||!my)return;const m={id:H.id,name:names[me],sc:my.sc,cur:my.cur?my.cur.k:'',q:my.q.length,hold:busy(),taps:my.taps,ready:my.ready,atk:my.atk,y:H.y,sent:my.ch!==null};if(me)m.ch=mine();else m.H=H;try{conn.send(m)}catch{}}
 const push=send;
 function recv(m){if(!m||typeof m!=='object')return;
-  if(!me&&m.hi!==undefined)return;if(m.full){conn.close();conn=null;room='';H=null;show('home');$('hmsg').textContent='この部屋にはもう2人いるため、入れませんでした。';return}
+  if(!me&&m.hi!==undefined)return;if(m.full)return leave('この部屋にはもう2人いるため、入れませんでした。別の画面やアプリ内で同じ部屋を開いていたら、閉じてからもう一度「入室」を押してください。');if(m.moved)return leave('この部屋は別の画面で開かれたため、ここでは終了しました。');
   if(me&&m.H){const h=m.H;if(!['lobby','count','study','apply','result'].includes(h.ph))return;const id=num(h.id,0,1e6);let res=null;if(h.ph==='result'){const a=[0,1].map(i=>clean(h.res?.a?.[i]));if(!a[0]||!a[1])return;a.forEach((c,i)=>c.ok=h.res.a[i].ok===true);res={a,w:[0,1].includes(h.res.w)?h.res.w:-1}}
-    if(id!==H.id){H=newH(id);reset()}const y=Math.floor(num(h.y,0,C.RMAX));if(y!==H.y){H.y=y;nextYear()}const t=num(h.t,0,200);if(h.ph!==H.ph||Math.abs(t-H.t)>.3)H.t=t;H.ph=h.ph;H.res=res}
+    if(id!==H.id){const r=H.id<0&&my.ready;H=newH(id);reset();my.ready=r}const y=Math.floor(num(h.y,0,C.RMAX));if(y!==H.y){H.y=y;nextYear()}const t=num(h.t,0,200);if(h.ph!==H.ph||Math.abs(t-H.t)>.3)H.t=t;H.ph=h.ph;H.res=res}
   names[1-me]=str(m.name,8)||'相手';if(m.id!==H.id)return;
   op.sc=num(m.sc,0,99);op.cur=has(CARDS,m.cur)?m.cur:'';op.q=num(m.q,0,99);op.hold=m.hold===true;op.taps=Math.floor(num(m.taps,0,99999));op.ready=m.ready===true;if(!me)op.ch=m.y===H.y?clean(m.ch):null;
   if(Array.isArray(m.atk)&&m.atk.length<200){op.log=m.atk.filter(k=>has(CARDS,k));while(my.got<m.atk.length){const k=m.atk[my.got++];if(has(CARDS,k)&&H.ph==='study')my.q.push(k)}}}
 function hook(c){if(me){conn=c;seen=0}
-  c.on('open',()=>{if(me){seen=now();c.send({hi:tok});send()}});
-  c.on('close',()=>{if(conn===c){conn=null;if(me)later(800)}});
-  c.on('data',m=>{if(!me&&conn!==c){if(!m||typeof m.hi!=='string')return;if(guest&&guest!==m.hi){c.send({full:1});return}guest=m.hi;const o=conn;conn=c;if(o)try{o.close()}catch{}seen=now();send();return}if(conn!==c)return;seen=now();recv(m)})}
-function later(t=2500){clearTimeout(relink);relink=setTimeout(link,t)}
-function link(){clearTimeout(relink);if(!room)return;if(peer)try{peer.destroy()}catch{}conn=null;const id='juken-bougai-4-'+room,o=window.PEER_OPTS||{},p=peer=me?new Peer(o):new Peer(id,o);
-  p.on('open',()=>{if(peer===p&&me)hook(p.connect(id,{reliable:true}))});p.on('connection',c=>{if(peer===p&&!me)hook(c)});
-  p.on('disconnected',()=>{if(peer===p&&!live())later()});p.on('error',()=>{if(peer===p&&!live())later()});if(me)relink=setTimeout(()=>{if(!live())link()},12000)}
-setInterval(()=>{if(room&&me&&conn&&conn.open&&now()-seen>6000)link();else if(room&&!me&&peer&&(peer.destroyed||peer.disconnected)&&!live())link()},2000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&!live())later(1500)});
+  c.on('open',()=>{if(me){seen=now();tries=0;why='';c.send({hi:dev,s:tok});send()}});
+  c.on('close',()=>{if(conn===c){conn=null;if(me)later(800)}});c.on('error',()=>{if(me&&conn===c&&!live())later()});
+  c.on('data',m=>{if(!me&&conn!==c){if(!m||typeof m.hi!=='string')return;const gone=now()-seen,idle=['lobby','result'].includes(H.ph);
+    // 別の端末は、先にいた人が切れているか、作った人が自分のリンクを開いていただけなら入れ替える
+    if(guest&&guest!==m.hi&&!(H.ph==='lobby'&&guest===dev)&&gone<(idle?8000:30000)){c.send({full:1});return}
+    const o=conn,same=gs===m.s;guest=m.hi;conn=c;tries=0;if(!same){if(gs&&H.ph!=='lobby'){H=newH(H.id+1);reset()}else op=blank();gs=str(m.s,40)}
+    if(o)try{if(!same)o.send({moved:1});setTimeout(()=>o.close(),same?0:400)}catch{}seen=now();send();return}if(conn!==c)return;seen=now();recv(m)})}
+// 作った側は、受付が生きている間は作り直さない(作り直すと、つなぎかけの相手を切ってしまう)
+const dead=()=>!peer||peer.destroyed||peer.disconnected;
+function later(t=2500,force){clearTimeout(relink);relink=setTimeout(()=>{if(me||force||dead())link()},t)}
+function link(){clearTimeout(relink);if(!room)return;if(peer)try{peer.destroy()}catch{}conn=null;linkAt=now();
+  // tokenを毎回同じにすると、前の接続がサーバーに残っていても同じ部屋番号をすぐ引き継げる
+  const id='juken-bougai-5-'+room,o=window.PEER_OPTS||{},p=peer=me?new Peer(o):new Peer(id,{...o,token:dev});
+  p.on('open',()=>{if(peer===p&&me)hook(p.connect(id,{reliable:true}))});p.on('connection',c=>{if(peer===p&&!me){if(!live())tries++;hook(c)}});
+  p.on('disconnected',()=>{if(peer===p&&!live())later()});p.on('error',e=>{if(peer!==p||live())return;if(me)why=e.type==='peer-unavailable'?'none':'';later()})}
+setInterval(()=>{if(!room)return;const long=!live()&&now()-linkAt>15000;if(me?(conn&&conn.open&&now()-seen>6000)||long:!live()&&(dead()||(long&&!peer.open))){if(me&&long){tries++;why=''}link()}},2000);
+let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=now();return}if(room&&!live()&&(me||now()-hid>3000))later(200,true);update()});
+// 同じ端末の別の画面で同じ部屋を作り直したら、古いほうは終える
+addEventListener('storage',e=>{if(e.key==='jb-room'&&room&&!me&&keep.get(localStorage,'jb-room')?.c===room)leave('この部屋は別の画面で開かれたため、ここでは終了しました。')});
+// 古い版の画面が残っていると相手とつながらないので、対戦していない間に新しい版を確かめて開き直す
+const ver=(document.querySelector('script[src*="game.js"]')?.src.match(/v=(\w+)/)||[])[1]||'',q=new URLSearchParams(location.search);
+const waiting=()=>!H||(H.ph==='lobby'&&!live());
+async function update(){if(!waiting()||!ver)return;try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/game\.js\?v=(\w+)/)||[])[1];if(!n||n===ver||n===q.get('v')||!waiting()||(!H&&document.activeElement?.tagName==='INPUT'))return;save();location.replace(location.pathname+'?v='+n+location.hash)}catch{}}
+setInterval(()=>{if(H?.ph==='lobby')update()},15000);
 
 // ---- 入口 ----
 let uniErr='';
-fetch('universities.json?v=b40195c6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{meta=d.meta||{};const u=(d.universities||[]).filter(u=>u.name&&u.faculty&&Number.isFinite(u.hensachi));if(!u.length)throw 0;unis=u;document.querySelector('#home .src').textContent=srcText()}).catch(()=>{uniErr='大学データを読み込めませんでした。ページを開き直してください。'});
-function enter(m,r,n){cpu=-1;me=m;room=r;tok=crypto.randomUUID();guest='';names=['',''];names[me]=n;H=newH(0);reset();lobby();show('lobby');link()}
+const load=()=>fetch('universities.json?v=b40195c6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{meta=d.meta||{};const u=(d.universities||[]).filter(u=>u.name&&u.faculty&&Number.isFinite(u.hensachi));if(!u.length)throw 0;unis=u;document.querySelector('#home .src').textContent=srcText()}).catch(()=>{uniErr='大学データを読み込めませんでした。自動でやり直しています。';setTimeout(load,3000)});load();
+function enter(m,r,n){cpu=-1;me=m;room=r;tok=rid();guest=gs='';tries=0;why='';seen=now();names=['',''];names[me]=n;H=newH(m?-1:1+Math.floor(Math.random()*9e5));reset();history.replaceState(null,'',location.pathname+location.search+(m?'#'+r:''));lobby();show('lobby');link();update()}
 const nm=d=>{const v=$('nm').value.trim().slice(0,8);keep.set(localStorage,'ga-name',v);return v||d},A='abcdefghjkmnpqrstuvwxyz23456789',ok=v=>new RegExp(`^[${A}]{6}$`).test(v);
 $('nm').value=keep.get(localStorage,'ga-name')||'';
 // 部屋を作り直しても、6時間以内なら同じコードを使う(送ったリンクがむだにならない)
@@ -185,12 +203,14 @@ $('cd').oninput=codeUI;
 $('bots').innerHTML=BOTS.map((b,i)=>`<button data-i="${i}">${b.n}</button>`).join('');
 $('bots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!unis)return $('hmsg').textContent=uniErr||'大学データを読み込み中です。少し待ってください。';cpu=+b.dataset.i;me=0;room='';names=[nm('あなた'),`CPU（${BOTS[cpu].n}）`];H=newH(0);reset();start();setView()};
 $('jn').onclick=()=>{const v=$('cd').value.trim().toLowerCase();if(!ok(v))return $('hmsg').textContent='コードは6文字の英数字です。';enter(1,v,nm('後輩'))};
-$('inv').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1#'+room;try{if(navigator.share)return await navigator.share({title:'受験妨害バトル',url:u})}catch(x){if(x.name==='AbortError')return}try{await navigator.clipboard.writeText(u);$('inv').textContent='リンクをコピーしました'}catch{$('inv').textContent=u}};
+$('inv').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1&v='+ver+'#'+room;try{if(navigator.share)return await navigator.share({title:'受験妨害バトル',url:u})}catch(x){if(x.name==='AbortError')return}try{await navigator.clipboard.writeText(u);$('inv').textContent='リンクをコピーしました'}catch{$('inv').textContent=u}};
 $('rd').onclick=()=>{my.ready=true;lobby();send()};
-document.addEventListener('click',e=>{if(!e.target.closest('.out'))return;clearTimeout(relink);room='';H=null;cpu=-1;bot=null;Sound.music('');if(peer)peer.destroy();peer=conn=null;try{sessionStorage.removeItem('jb')}catch{}history.replaceState(null,'',location.pathname);codeUI();$('hmsg').textContent='';show('home')});
+function leave(t=''){clearTimeout(relink);room='';H=null;cpu=-1;bot=null;Sound.music('');if(peer)try{peer.destroy()}catch{}peer=conn=null;try{sessionStorage.removeItem('jb')}catch{}history.replaceState(null,'',location.pathname+location.search);$('cover').hidden=true;codeUI();$('hmsg').textContent=t;show('home')}
+document.addEventListener('click',e=>{if(e.target.closest('.out'))leave()});
 const tag=location.hash.slice(1),old=keep.get(sessionStorage,'jb');
 const solo=!!old&&old.cpu>=0&&!!BOTS[old.cpu]&&!!old.bot;
-if(old&&old.H&&old.my&&old.op&&(solo||ok(old.room))&&(!tag||tag===old.room||!ok(tag))){({me,room,tok,guest,names,H,my,op,cpu=-1,bot=null}=old);H.y=H.y||0;my.taps=my.taps||0;op.taps=op.taps||0;if(bot)bot.taps=bot.taps||0;if(my.cur&&!my.cur.list&&!my.cur.o)my.cur=null;const h=H;H=null;const w=()=>{if(unis||uniErr){H=h;view='';setView();link()}else setTimeout(w,50)};w()}
+if(old&&old.H&&old.my&&old.op&&(solo||ok(old.room))&&(!tag||tag===old.room||!ok(tag))){({me,room,tok,guest,gs='',names,H,my,op,cpu=-1,bot=null}=old);if(!gs)guest='';seen=now();H.y=H.y||0;my.taps=my.taps||0;op.taps=op.taps||0;if(bot)bot.taps=bot.taps||0;if(my.cur&&!my.cur.list&&!my.cur.o)my.cur=null;const h=H;H=null;const w=()=>{if(unis||uniErr){H=h;view='';setView();link()}else setTimeout(w,50)};w()}
 else if(ok(tag)){$('cd').value=tag;$('hmsg').textContent='招待されています。名前を入れて「入室」を押してください。'}
 if(!$('cd').value)$('cd').value=keep.get(sessionStorage,'jb-code')||'';codeUI();
+update();
 })();
